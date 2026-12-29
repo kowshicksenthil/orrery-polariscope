@@ -20,7 +20,8 @@ export class MenuManager {
       menu: document.getElementById("screen-menu"),
       tutorial: document.getElementById("screen-tutorial"),
       settings: document.getElementById("screen-settings"),
-      exit: document.getElementById("screen-exit")
+      exit: document.getElementById("screen-exit"),
+      complete: document.getElementById("screen-complete")
     };
     this.hudPlaying = document.getElementById("hud-playing");
 
@@ -77,6 +78,16 @@ export class MenuManager {
 
     document.getElementById("btn-hud-restart")?.addEventListener("click", () => {
       this.callbacks.onRestart?.();
+    });
+
+    document.getElementById("btn-replay-level")?.addEventListener("click", () => {
+      this.showScreen("playing");
+      this.callbacks.onRestart?.();
+    });
+
+    document.getElementById("btn-next-level")?.addEventListener("click", () => {
+      this.showScreen("playing");
+      this.callbacks.onNextLevel?.();
     });
 
     const emitSettings = () => {

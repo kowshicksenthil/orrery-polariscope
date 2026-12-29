@@ -22,14 +22,21 @@ async function bootstrap() {
 
   const tutorial = new TutorialManager();
 
-  new MenuManager({
+  const menu = new MenuManager({
     onPlay: () => game.setMode("playing"),
     onReturnToMenu: () => game.setMode("menu"),
     onSettingsChange: (settings) => game.setSettings(settings),
     onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop()),
     onPauseToggle: () => game.togglePause(),
-    onRestart: () => game.restart()
+    onRestart: () => game.restart(),
+    onNextLevel: () => game.loadLevel(2)
   });
+
+  game.onLevelComplete = (levelNum) => {
+    const title = document.getElementById("complete-title");
+    if (title) title.textContent = `Level ${levelNum} Complete`;
+    menu.showScreen("complete");
+  };
 
   const loop = new GameLoop(
     (dt) => game.update(dt, loop.fps),

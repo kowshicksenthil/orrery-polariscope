@@ -1,5 +1,6 @@
 import { Player } from "./Player.js";
 import { Level1 } from "./Level1.js";
+import { Level2 } from "./Level2.js";
 
 /**
  * Core game controller for G1101 Orrery Polariscope.
@@ -33,9 +34,11 @@ export class Game {
     this._eWasDown = false;
 
     this.player = new Player(100, 200);
+    this.levelNumber = 1;
     this.level = new Level1();
     this.nearConsole = false;
     this.goalReached = false;
+    this.onLevelComplete = null;
 
     // Interactive bridge & unstable tile state for core feedback
     this.bridgeTargetAngle = Math.PI / 4; // 45 deg
@@ -78,6 +81,13 @@ export class Game {
   togglePause() {
     if (this.mode !== "playing") return;
     this.paused = !this.paused;
+  }
+
+  loadLevel(num) {
+    this.levelNumber = num;
+    this.level = num === 2 ? new Level2() : new Level1();
+    this.bridgeTargetAngle = this.level.targetAngle;
+    this.restart();
   }
 
   restart() {
@@ -164,15 +174,18 @@ export class Game {
     this.nearConsole =
       Math.hypot(pCx - (con.x + con.w / 2), pCy - (con.y + con.h / 2)) < 56;
 
-    // Check Exit Beacon
+    // Check Exit Beacon (requires polariscope alignment + reaching exit)
     const goal = this.level.getGoalRect(width, height);
     if (
+      !this.goalReached &&
+      this.bridgeAligned &&
       this.player.x + this.player.width > goal.x &&
       this.player.x < goal.x + goal.w &&
       this.player.y + this.player.height > goal.y &&
       this.player.y < goal.y + goal.h
     ) {
       this.goalReached = true;
+      this.onLevelComplete?.(this.levelNumber);
     }
 
     // Update unstable tile 2.0s crumble timer
