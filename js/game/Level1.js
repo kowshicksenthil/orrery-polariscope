@@ -13,8 +13,9 @@ export class Level1 {
    * @param {number} width
    * @param {number} height
    * @param {boolean} bridgeAligned
+   * @param {"solid" | "crumbling" | "crumbled"} [unstableState]
    */
-  getPlatforms(width, height, bridgeAligned) {
+  getPlatforms(width, height, bridgeAligned, unstableState = "solid") {
     const floorY = height - 48;
     const platforms = [
       // Safety floor
@@ -26,6 +27,16 @@ export class Level1 {
       // Far-right exit platform
       { x: width * 0.74, y: floorY - 125, w: width * 0.26, h: 16, type: "solid" }
     ];
+
+    if (unstableState !== "crumbled") {
+      platforms.push({
+        x: width * 0.56,
+        y: floorY - 58,
+        w: 100,
+        h: 16,
+        type: "unstable"
+      });
+    }
 
     // Transparent bridge tiles spanning 48% -> 74%
     if (bridgeAligned) {
@@ -76,10 +87,19 @@ export class Level1 {
    * @param {boolean} bridgeAligned
    * @param {boolean} nearConsole
    * @param {boolean} goalReached
+   * @param {{ state: string, timer: number }} [unstableTile]
    */
-  render(ctx, width, height, bridgeAligned, nearConsole, goalReached) {
+  render(
+    ctx,
+    width,
+    height,
+    bridgeAligned,
+    nearConsole,
+    goalReached,
+    unstableTile = { state: "solid", timer: 2.0 }
+  ) {
     const floorY = height - 48;
-    const platforms = this.getPlatforms(width, height, bridgeAligned);
+    const platforms = this.getPlatforms(width, height, bridgeAligned, unstableTile.state);
 
     ctx.save();
 
@@ -106,6 +126,25 @@ export class Level1 {
         }
         ctx.stroke();
         ctx.restore();
+      } else if (p.type === "unstable") {
+        const isCrumbling = unstableTile.state === "crumbling";
+        const shake = isCrumbling ? (Math.random() - 0.5) * 3 : 0;
+        ctx.fillStyle = isCrumbling ? "#92400e" : "#5c4018";
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(p.x + shake, p.y, p.w, p.h);
+        ctx.strokeRect(p.x + shake, p.y, p.w, p.h);
+
+        // Visible 2-second countdown bar & label
+        if (isCrumbling) {
+          const pct = Math.max(0, Math.min(1, unstableTile.timer / 2.0));
+          ctx.fillStyle = "#f87171";
+          ctx.fillRect(p.x + shake + 2, p.y + p.h - 4, (p.w - 4) * pct, 2.5);
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "600 11px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`${unstableTile.timer.toFixed(1)}s`, p.x + p.w / 2, p.y - 6);
+        }
       } else {
         ctx.fillStyle = "#2b2110";
         ctx.strokeStyle = "#d4a84f";
@@ -113,6 +152,15 @@ export class Level1 {
         ctx.fillRect(p.x, p.y, p.w, p.h);
         ctx.strokeRect(p.x, p.y, p.w, p.h);
       }
+    }
+
+    // Faint dashed outline when unstable tile is crumbled
+    if (unstableTile.state === "crumbled") {
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.3)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(width * 0.56, floorY - 58, 100, 16);
+      ctx.setLineDash([]);
     }
 
     // Transparent unaligned bridge tile outlines with faint internal stress lines

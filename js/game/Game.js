@@ -99,7 +99,12 @@ export class Game {
 
   _getPlatforms() {
     const { width, height } = this.canvasManager;
-    return this.level.getPlatforms(width, height, this.bridgeAligned);
+    return this.level.getPlatforms(
+      width,
+      height,
+      this.bridgeAligned,
+      this.unstableTile.state
+    );
   }
 
   /**
@@ -276,7 +281,8 @@ export class Game {
       height,
       this.bridgeAligned,
       this.nearConsole,
-      this.goalReached
+      this.goalReached,
+      this.unstableTile
     );
 
     ctx.save();
