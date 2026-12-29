@@ -14,8 +14,9 @@ export class Level2 {
    * @param {number} height
    * @param {boolean} bridgeAligned
    * @param {"solid" | "crumbling" | "crumbled"} [unstableState]
+   * @param {number} [elapsed]
    */
-  getPlatforms(width, height, bridgeAligned, unstableState = "solid") {
+  getPlatforms(width, height, bridgeAligned, unstableState = "solid", elapsed = 0) {
     const floorY = height - 48;
     const platforms = [
       // Safety floor
@@ -31,6 +32,17 @@ export class Level2 {
       // Far-right exit platform
       { x: width * 0.84, y: floorY - 165, w: width * 0.16, h: 16, type: "solid" }
     ];
+
+    // Predictable retrograde planetary arm carriage
+    const arm = this.getPlanetaryArmState(width, height, elapsed);
+    platforms.push({
+      x: arm.x - 42,
+      y: arm.y,
+      w: 84,
+      h: 14,
+      type: "arm-carriage",
+      retrograde: arm.retrograde
+    });
 
     if (unstableState !== "crumbled") {
       platforms.push({
@@ -58,6 +70,22 @@ export class Level2 {
     }
 
     return platforms;
+  }
+
+  getPlanetaryArmState(width, height, elapsed) {
+    const floorY = height - 48;
+    const cx = width * 0.54;
+    const cy = floorY - 195;
+    const length = 54;
+    const angle = elapsed * 0.8 + Math.sin(elapsed * 0.8) * 1.1;
+    const vel = 0.8 + 0.88 * Math.cos(elapsed * 0.8);
+    return {
+      cx,
+      cy,
+      x: cx + Math.cos(angle) * length,
+      y: Math.min(floorY - 90, Math.max(floorY - 250, cy + Math.sin(angle) * length)),
+      retrograde: vel < 0
+    };
   }
 
   getSpawn(height) {
@@ -164,11 +192,17 @@ export class Level2 {
     const armVel2 = -0.65 - 0.825 * Math.sin(elapsed * 0.75);
     this._drawPlanetaryArm(ctx, width * 0.82, height * 0.26, 46, armAngle2, armVel2 < 0);
 
-    const platforms = this.getPlatforms(width, height, bridgeAligned, unstableTile.state);
+    const platforms = this.getPlatforms(width, height, bridgeAligned, unstableTile.state, elapsed);
 
     ctx.save();
     for (const p of platforms) {
-      if (p.type === "bridge") {
+      if (p.type === "arm-carriage") {
+        ctx.fillStyle = p.retrograde ? "#7f1d1d" : "#1e3a5f";
+        ctx.strokeStyle = p.retrograde ? "#f87171" : "#7ec8e3";
+        ctx.lineWidth = 2;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      } else if (p.type === "bridge") {
         ctx.save();
         ctx.shadowColor = "rgba(134, 239, 172, 0.85)";
         ctx.shadowBlur = 14;

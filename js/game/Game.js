@@ -113,7 +113,8 @@ export class Game {
       width,
       height,
       this.bridgeAligned,
-      this.unstableTile.state
+      this.unstableTile.state,
+      this.elapsed
     );
   }
 
