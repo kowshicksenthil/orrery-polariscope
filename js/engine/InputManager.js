@@ -34,13 +34,25 @@ export class InputManager {
     this._onPointerUp = () => {
       this._isDragging = false;
     };
+    this._onBlur = () => {
+      this.keys.clear();
+      this._isDragging = false;
+      this.wheelDelta = 0;
+      this.dragDeltaX = 0;
+    };
+    this._onVisibilityChange = () => {
+      if (document.hidden) this._onBlur();
+    };
 
     window.addEventListener("keydown", this._onKeyDown);
     window.addEventListener("keyup", this._onKeyUp);
+    window.addEventListener("blur", this._onBlur);
+    document.addEventListener("visibilitychange", this._onVisibilityChange);
     canvas.addEventListener("wheel", this._onWheel, { passive: true });
     canvas.addEventListener("pointerdown", this._onPointerDown);
     window.addEventListener("pointermove", this._onPointerMove);
     window.addEventListener("pointerup", this._onPointerUp);
+    window.addEventListener("pointercancel", this._onBlur);
   }
 
   isDown(code) {
@@ -62,9 +74,12 @@ export class InputManager {
   destroy() {
     window.removeEventListener("keydown", this._onKeyDown);
     window.removeEventListener("keyup", this._onKeyUp);
+    window.removeEventListener("blur", this._onBlur);
+    document.removeEventListener("visibilitychange", this._onVisibilityChange);
     this.canvas.removeEventListener("wheel", this._onWheel);
     this.canvas.removeEventListener("pointerdown", this._onPointerDown);
     window.removeEventListener("pointermove", this._onPointerMove);
     window.removeEventListener("pointerup", this._onPointerUp);
+    window.removeEventListener("pointercancel", this._onBlur);
   }
 }

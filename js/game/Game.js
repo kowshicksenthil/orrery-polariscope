@@ -25,6 +25,13 @@ export class Game {
     this.fps = 0;
 
     this.polarAngle = 0;
+    this.targetPolarAngle = 0;
+    this.polarMin = 0;
+    this.polarMax = Math.PI; // Bounded 0° to 180°
+    this.polarStep = Math.PI / 12; // Consistent 15° increments
+    this._qWasDown = false;
+    this._eWasDown = false;
+
     this.player = new Player(100, 200);
     this.level = new Level1();
     this.nearConsole = false;
@@ -76,6 +83,9 @@ export class Game {
   restart() {
     const { height } = this.canvasManager;
     this.polarAngle = 0;
+    this.targetPolarAngle = 0;
+    this._qWasDown = false;
+    this._eWasDown = false;
     this.paused = false;
     this.goalReached = false;
     this.unstableTile = { state: "solid", timer: 2.0, respawn: 0 };
@@ -108,12 +118,31 @@ export class Game {
 
     this.elapsed += dt;
 
-    // Rotate epicycle arm polariscope via Q/E or mouse wheel/drag
-    const rotSpeed = 2.2;
-    if (this.input.isDown("KeyQ")) this.polarAngle -= rotSpeed * dt;
-    if (this.input.isDown("KeyE")) this.polarAngle += rotSpeed * dt;
-    this.polarAngle += this.input.consumeWheelDelta() * 0.0025;
-    this.polarAngle += this.input.consumeDragDeltaX() * 0.008;
+    // Consistent 15° increments on Q/E press + bounded wheel/drag
+    const qDown = this.input.isDown("KeyQ");
+    const eDown = this.input.isDown("KeyE");
+    if (qDown && !this._qWasDown) this.targetPolarAngle -= this.polarStep;
+    if (eDown && !this._eWasDown) this.targetPolarAngle += this.polarStep;
+    this._qWasDown = qDown;
+    this._eWasDown = eDown;
+
+    const wheel = this.input.consumeWheelDelta();
+    if (Number.isFinite(wheel) && wheel !== 0) {
+      this.targetPolarAngle += Math.sign(wheel) * this.polarStep;
+    }
+
+    const drag = this.input.consumeDragDeltaX();
+    if (Number.isFinite(drag) && drag !== 0) {
+      this.targetPolarAngle += drag * 0.008;
+    }
+
+    // Clamp to [0, 180°] and smooth interpolate
+    this.targetPolarAngle = Math.max(
+      this.polarMin,
+      Math.min(this.polarMax, this.targetPolarAngle)
+    );
+    const lerpFactor = 1 - Math.exp(-14 * dt);
+    this.polarAngle += (this.targetPolarAngle - this.polarAngle) * lerpFactor;
 
     // Check bridge stress alignment (within ~13 deg of 45 deg)
     const angleDiff = Math.abs(Math.sin(this.polarAngle - this.bridgeTargetAngle));
@@ -269,6 +298,13 @@ export class Game {
     ctx.beginPath();
     ctx.arc(ex, ey, 6, 0, Math.PI * 2);
     ctx.fill();
+
+    // Display current bounded angle on the polariscope hub
+    const deg = Math.round((this.polarAngle * 180) / Math.PI);
+    ctx.fillStyle = "#f5d78e";
+    ctx.font = "600 12px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`${deg}°`, px, py - 14);
 
     this.player.render(ctx);
 
