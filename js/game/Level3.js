@@ -13,11 +13,11 @@ export class Level3 {
    * @param {number} width
    * @param {number} height
    * @param {boolean} _bridgeAligned
-   * @param {any} _unstable
-   * @param {number} _elapsed
+   * @param {Record<string, { state: string, timer: number }>} [unstableMap]
+   * @param {number} [elapsed]
    * @param {number} [polarAngle]
    */
-  getPlatforms(width, height, _bridgeAligned, _unstable = null, _elapsed = 0, polarAngle = 0) {
+  getPlatforms(width, height, _bridgeAligned, unstableMap = {}, elapsed = 0, polarAngle = 0) {
     const floorY = height - 48;
     const platforms = [
       { x: 0, y: floorY, w: width, h: 48, type: "solid" },
@@ -25,6 +25,41 @@ export class Level3 {
       { x: width * 0.22, y: floorY - 125, w: width * 0.16, h: 16, type: "crystal" },
       { x: width * 0.78, y: floorY - 140, w: width * 0.22, h: 16, type: "crystal" }
     ];
+
+    // Two moving orbital arms with opposite rotation directions
+    const a1 = elapsed * 0.75; // Clockwise
+    const a2 = -elapsed * 0.65; // Counter-clockwise
+    platforms.push(
+      {
+        x: width * 0.48 + Math.cos(a1) * 42 - 36,
+        y: Math.min(floorY - 90, Math.max(floorY - 240, floorY - 190 + Math.sin(a1) * 42)),
+        w: 72,
+        h: 14,
+        type: "arm-carriage",
+        dir: 1
+      },
+      {
+        x: width * 0.66 + Math.cos(a2) * 42 - 36,
+        y: Math.min(floorY - 90, Math.max(floorY - 240, floorY - 190 + Math.sin(a2) * 42)),
+        w: 72,
+        h: 14,
+        type: "arm-carriage",
+        dir: -1
+      }
+    );
+
+    // Crumbling tile between the two orbital arms
+    const u3State = unstableMap?.u3?.state || "solid";
+    if (u3State !== "crumbled") {
+      platforms.push({
+        id: "u3",
+        x: width * 0.54,
+        y: floorY - 160,
+        w: 72,
+        h: 16,
+        type: "unstable"
+      });
+    }
 
     const netAAligned = Math.abs(Math.sin(polarAngle - Math.PI / 3)) < 0.22; // 60°
     const netBAligned = Math.abs(Math.sin(polarAngle - (2 * Math.PI) / 3)) < 0.22; // 120°
@@ -103,7 +138,7 @@ export class Level3 {
     bridgeAligned,
     nearConsole,
     goalReached,
-    _unused,
+    unstableMap = {},
     elapsed = 0,
     polarAngle = 0
   ) {
@@ -112,13 +147,37 @@ export class Level3 {
     // Rotating orbital rings in background
     this._drawOrbitalRings(ctx, width * 0.56, floorY - 135, elapsed);
 
-    const platforms = this.getPlatforms(width, height, bridgeAligned, null, elapsed, polarAngle);
+    const platforms = this.getPlatforms(width, height, bridgeAligned, unstableMap, elapsed, polarAngle);
     const netAAligned = Math.abs(Math.sin(polarAngle - Math.PI / 3)) < 0.22;
     const netBAligned = Math.abs(Math.sin(polarAngle - (2 * Math.PI) / 3)) < 0.22;
 
     ctx.save();
     for (const p of platforms) {
-      if (p.type === "bridge") {
+      if (p.type === "arm-carriage") {
+        ctx.fillStyle = p.dir === 1 ? "#1e3a5f" : "#5b21b6";
+        ctx.strokeStyle = p.dir === 1 ? "#7ec8e3" : "#c4b5fd";
+        ctx.lineWidth = 2;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      } else if (p.type === "unstable") {
+        const uState = unstableMap?.u3 || { state: "solid", timer: 2.0 };
+        const isCrumbling = uState.state === "crumbling";
+        const shake = isCrumbling ? (Math.random() - 0.5) * 3 : 0;
+        ctx.fillStyle = isCrumbling ? "#92400e" : "#5c4018";
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(p.x + shake, p.y, p.w, p.h);
+        ctx.strokeRect(p.x + shake, p.y, p.w, p.h);
+        if (isCrumbling) {
+          const pct = Math.max(0, Math.min(1, uState.timer / 2.0));
+          ctx.fillStyle = "#f87171";
+          ctx.fillRect(p.x + shake + 2, p.y + p.h - 4, (p.w - 4) * pct, 2.5);
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "600 11px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`${uState.timer.toFixed(1)}s`, p.x + p.w / 2, p.y - 6);
+        }
+      } else if (p.type === "bridge") {
         ctx.save();
         ctx.shadowColor = "rgba(134, 239, 172, 0.85)";
         ctx.shadowBlur = 14;

@@ -53,7 +53,8 @@ export class Game {
     };
     this.unstableMap = {
       u1: { state: "solid", timer: 2.0, respawn: 0 },
-      u2: { state: "solid", timer: 2.0, respawn: 0 }
+      u2: { state: "solid", timer: 2.0, respawn: 0 },
+      u3: { state: "solid", timer: 2.0, respawn: 0 }
     };
 
     this.hudRefs = {
@@ -110,7 +111,8 @@ export class Game {
     this.unstableTile = { state: "solid", timer: 2.0, respawn: 0 };
     this.unstableMap = {
       u1: { state: "solid", timer: 2.0, respawn: 0 },
-      u2: { state: "solid", timer: 2.0, respawn: 0 }
+      u2: { state: "solid", timer: 2.0, respawn: 0 },
+      u3: { state: "solid", timer: 2.0, respawn: 0 }
     };
     const spawn = this.level.getSpawn(height);
     this.player.reset(spawn.x, spawn.y);
@@ -127,7 +129,7 @@ export class Game {
         width,
         height,
         this.bridgeAligned,
-        null,
+        this.unstableMap,
         this.elapsed,
         this.polarAngle
       );
@@ -226,9 +228,9 @@ export class Game {
       this.onLevelComplete?.(this.levelNumber);
     }
 
-    // Update unstable tiles (Level 1 single tile or Level 2 group)
+    // Update unstable tiles (Level 1 single tile or Level 2/3 unstableMap)
     const uTiles = platforms.filter((p) => p.type === "unstable");
-    if (this.levelNumber === 2) {
+    if (this.levelNumber >= 2) {
       for (const [id, uState] of Object.entries(this.unstableMap)) {
         const uTile = uTiles.find((t) => t.id === id);
         if (uState.state === "solid" && uTile && this.player.grounded) {
@@ -363,7 +365,7 @@ export class Game {
       this.bridgeAligned,
       this.nearConsole,
       this.goalReached,
-      this.levelNumber === 2 ? this.unstableMap : this.unstableTile,
+      this.levelNumber >= 2 ? this.unstableMap : this.unstableTile,
       this.elapsed,
       this.polarAngle
     );
