@@ -19,8 +19,8 @@ export class Level2 {
   getPlatforms(width, height, bridgeAligned, unstableMap = {}, elapsed = 0) {
     const floorY = height - 48;
     const platforms = [
-      // Safety floor
-      { x: 0, y: floorY, w: width, h: 48, type: "solid" },
+      { x: 0, y: floorY, w: width * 0.30, h: 48, type: "solid" },
+      { x: width * 0.84, y: floorY, w: width * 0.16, h: 48, type: "solid" },
       // Entry ledge
       { x: 0, y: floorY - 80, w: width * 0.16, h: 16, type: "solid" },
       // Lower-mid stepping platform

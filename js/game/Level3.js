@@ -20,7 +20,8 @@ export class Level3 {
   getPlatforms(width, height, _bridgeAligned, unstableMap = {}, elapsed = 0, polarAngle = 0) {
     const floorY = height - 48;
     const platforms = [
-      { x: 0, y: floorY, w: width, h: 48, type: "solid" },
+      { x: 0, y: floorY, w: width * 0.38, h: 48, type: "solid" },
+      { x: width * 0.78, y: floorY, w: width * 0.22, h: 48, type: "solid" },
       { x: 0, y: floorY - 85, w: width * 0.18, h: 16, type: "crystal" },
       { x: width * 0.22, y: floorY - 125, w: width * 0.16, h: 16, type: "crystal" },
       { x: width * 0.78, y: floorY - 140, w: width * 0.22, h: 16, type: "crystal" }

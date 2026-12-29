@@ -22,7 +22,7 @@ export class TutorialManager {
     this.topics = {
       polariscope: {
         title: "Polariscope Rotating",
-        desc: "Rotate the brass analyzer ring using Q / E, Mouse Wheel, or dragging. Aligning the polarization axis reveals hidden optical pathways."
+        desc: "Rotate the brass analyzer ring using Q / E, Mouse Wheel, dragging, or clicking the dial. Press E beside a console to snap to that chamber's target angle."
       },
       bridges: {
         title: "Stress Line Bridges",
@@ -30,7 +30,7 @@ export class TutorialManager {
       },
       retrograde: {
         title: "Retrograde Planetary Arms",
-        desc: "Planetary arms orbit the central sun and periodically reverse into retrograde motion, shifting connected platforms and light beams."
+        desc: "Planetary arms orbit the central sun and periodically reverse into retrograde motion. Click a moving arm-carriage to reverse its direction and control your crossing."
       },
       unstable: {
         title: "Unstable Tiles & 2s Crumble",
@@ -38,7 +38,7 @@ export class TutorialManager {
       },
       controls: {
         title: "Keyboard & Mouse Controls",
-        desc: "Move: A / D or ← / →  •  Jump: Space / W / ↑  •  Rotate Polariscope: Q / E or Mouse Wheel / Drag  •  Menu: Esc"
+        desc: "Move: A / D or ← / →  •  Jump: Space / W / ↑  •  Rotate: Q / E, Mouse Wheel, Drag, or click the dial  •  E at a console: align  •  Click an arm: reverse it  •  P: Pause  •  R: Restart  •  Esc: Menu"
       }
     };
 
@@ -114,6 +114,15 @@ export class TutorialManager {
       this._rafId = requestAnimationFrame(tick);
     };
     this._rafId = requestAnimationFrame(tick);
+  }
+
+  restart() {
+    this.elapsed = 0;
+    this.polarAngle = 0.35;
+    this.tileState = "solid";
+    this.tileTimer = 2.0;
+    this.tileRespawn = 0;
+    this.start();
   }
 
   stop() {

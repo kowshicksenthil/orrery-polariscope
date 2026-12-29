@@ -20,7 +20,8 @@ export class Level4 {
   getPlatforms(width, height, _bridgeAligned, _unstableMap = {}, _elapsed = 0, polarAngle = 0) {
     const floorY = height - 48;
     const platforms = [
-      { x: 0, y: floorY, w: width, h: 48, type: "solid" },
+      { x: 0, y: floorY, w: width * 0.48, h: 48, type: "solid" },
+      { x: width * 0.82, y: floorY, w: width * 0.18, h: 48, type: "solid" },
       // Layered brass observatory platforms
       { x: 0, y: floorY - 80, w: width * 0.16, h: 16, type: "solid" },
       { x: width * 0.2, y: floorY - 115, w: width * 0.13, h: 16, type: "solid" },
@@ -33,8 +34,8 @@ export class Level4 {
     const bridge2Aligned = Math.abs(Math.sin(polarAngle - (3 * Math.PI) / 4)) < 0.22; // 135°
 
     // Retrograde planetary arm carriage
-    const armAngle = _elapsed * 0.75 + Math.sin(_elapsed * 0.75) * 1.1;
-    const armVel = 0.75 + 0.825 * Math.cos(_elapsed * 0.75);
+    const armAngle = _elapsed * 1.15 + Math.sin(_elapsed * 1.15) * 1.1;
+    const armVel = 1.15 + 1.265 * Math.cos(_elapsed * 1.15);
     platforms.push({
       x: width * 0.55 + Math.cos(armAngle) * 44 - 36,
       y: Math.min(floorY - 95, Math.max(floorY - 235, floorY - 175 + Math.sin(armAngle) * 44)),
@@ -97,8 +98,8 @@ export class Level4 {
   getGoalRect(width, height) {
     const floorY = height - 48;
     return {
-      x: width * 0.535,
-      y: floorY - 210,
+      x: width * 0.89,
+      y: floorY - 175 - 42,
       w: 28,
       h: 42
     };

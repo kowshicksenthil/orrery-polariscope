@@ -18,8 +18,9 @@ export class Level1 {
   getPlatforms(width, height, bridgeAligned, unstableState = "solid") {
     const floorY = height - 48;
     const platforms = [
-      // Safety floor
-      { x: 0, y: floorY, w: width, h: 48, type: "solid" },
+      // Safe ground ends at the chasm; the lit bridge is the intended crossing.
+      { x: 0, y: floorY, w: width * 0.49, h: 48, type: "solid" },
+      { x: width * 0.74, y: floorY, w: width * 0.26, h: 48, type: "solid" },
       // Entry ledge
       { x: 0, y: floorY - 70, w: width * 0.22, h: 16, type: "solid" },
       // Central observatory deck (houses Polariscope Console)
@@ -102,6 +103,25 @@ export class Level1 {
     const platforms = this.getPlatforms(width, height, bridgeAligned, unstableTile.state);
 
     ctx.save();
+
+    // The training room's planetary assembly is deliberately stationary.
+    const mechanismX = width * 0.66;
+    const mechanismY = floorY - 235;
+    ctx.strokeStyle = "rgba(212, 168, 79, 0.32)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mechanismX, mechanismY, 42, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(126, 200, 227, 0.75)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(mechanismX - 30, mechanismY);
+    ctx.lineTo(mechanismX + 30, mechanismY);
+    ctx.stroke();
+    ctx.fillStyle = "#d97757";
+    ctx.beginPath();
+    ctx.arc(mechanismX + 30, mechanismY, 6, 0, Math.PI * 2);
+    ctx.fill();
 
     // Render platforms
     for (const p of platforms) {
@@ -216,6 +236,7 @@ export class Level1 {
     ctx.font = "12px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("1. Move (A/D) & Jump (Space)", width * 0.11, floorY - 82);
+    ctx.fillText("STATIONARY ORRERY • CLICK TO ALIGN", mechanismX, mechanismY + 62);
     ctx.fillText(
       nearConsole ? "Console Active: Rotate (Q/E or Mouse) to 45°" : "2. Polariscope Console",
       con.x + con.w / 2,
