@@ -9,7 +9,87 @@
 <body>
   <main id="app">
     <canvas id="game-canvas" aria-label="G1101 Orrery Polariscope Canvas"></canvas>
+
+    <!-- Celestial Brass UI Overlay -->
+    <div id="ui-overlay">
+      <!-- Main Menu -->
+      <section id="screen-menu" class="screen active" aria-label="Main Menu">
+        <div class="brass-frame menu-card">
+          <p class="eyebrow">G1101 • CELESTIAL INSTRUMENT</p>
+          <h1 class="title">Orrery Polariscope</h1>
+          <div class="brass-divider" aria-hidden="true"></div>
+          <nav class="menu-nav" aria-label="Primary">
+            <button id="btn-play" class="brass-btn primary" type="button">Play</button>
+            <button id="btn-tutorial" class="brass-btn" type="button">Tutorial</button>
+            <button id="btn-settings" class="brass-btn" type="button">Settings</button>
+            <button id="btn-exit" class="brass-btn subtle" type="button">Exit</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Tutorial Screen -->
+      <section id="screen-tutorial" class="screen" aria-label="Tutorial">
+        <div class="brass-frame panel-card">
+          <p class="eyebrow">FIELD MANUAL</p>
+          <h2 class="panel-title">Tutorial</h2>
+          <div class="brass-divider" aria-hidden="true"></div>
+          <ul class="tutorial-list">
+            <li><strong>Align the Polariscope:</strong> Rotate the brass analyzer rings to match incoming celestial light.</li>
+            <li><strong>Track the Orrery:</strong> Observe planetary orbits to anticipate phase shifts.</li>
+            <li><strong>Calibrate Precision:</strong> Minimize phase drift to stabilize the G1101 instrument.</li>
+          </ul>
+          <div class="panel-actions">
+            <button id="btn-tutorial-back" class="brass-btn" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Screen -->
+      <section id="screen-settings" class="screen" aria-label="Settings">
+        <div class="brass-frame panel-card">
+          <p class="eyebrow">CALIBRATION</p>
+          <h2 class="panel-title">Settings</h2>
+          <div class="brass-divider" aria-hidden="true"></div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Sound Effects</span>
+              <input id="opt-sfx" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Ambient Orrery Audio</span>
+              <input id="opt-music" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Show FPS Counter</span>
+              <input id="opt-fps" type="checkbox" />
+            </label>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-settings-back" class="brass-btn" type="button">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exit Screen -->
+      <section id="screen-exit" class="screen" aria-label="Exit">
+        <div class="brass-frame panel-card">
+          <p class="eyebrow">INSTRUMENT POWERED DOWN</p>
+          <h2 class="panel-title">Farewell</h2>
+          <div class="brass-divider" aria-hidden="true"></div>
+          <p class="panel-copy">The G1101 Orrery Polariscope has been stowed. You may safely close this tab or return to the main menu.</p>
+          <div class="panel-actions">
+            <button id="btn-exit-return" class="brass-btn" type="button">Return to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- In-Game HUD -->
+      <div id="hud-playing" class="hud-playing hidden">
+        <button id="btn-hud-menu" class="brass-btn small" type="button">Menu (Esc)</button>
+      </div>
+    </div>
   </main>
+
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

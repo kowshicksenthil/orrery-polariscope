@@ -1,0 +1,101 @@
+/**
+ * Manages navigation between Main Menu, Tutorial, Settings, Exit, and Playing states.
+ */
+export class MenuManager {
+  /**
+   * @param {{
+   *   onPlay: () => void,
+   *   onReturnToMenu: () => void,
+   *   onSettingsChange: (settings: { sfx: boolean, music: boolean, showFps: boolean }) => void
+   * }} callbacks
+   */
+  constructor(callbacks) {
+    this.callbacks = callbacks;
+    this.currentScreen = "menu";
+
+    this.screens = {
+      menu: document.getElementById("screen-menu"),
+      tutorial: document.getElementById("screen-tutorial"),
+      settings: document.getElementById("screen-settings"),
+      exit: document.getElementById("screen-exit")
+    };
+    this.hudPlaying = document.getElementById("hud-playing");
+
+    this.optSfx = document.getElementById("opt-sfx");
+    this.optMusic = document.getElementById("opt-music");
+    this.optFps = document.getElementById("opt-fps");
+
+    this._bindEvents();
+  }
+
+  _bindEvents() {
+    document.getElementById("btn-play")?.addEventListener("click", () => {
+      this.showScreen("playing");
+      this.callbacks.onPlay();
+    });
+
+    document.getElementById("btn-tutorial")?.addEventListener("click", () => {
+      this.showScreen("tutorial");
+    });
+
+    document.getElementById("btn-settings")?.addEventListener("click", () => {
+      this.showScreen("settings");
+    });
+
+    document.getElementById("btn-exit")?.addEventListener("click", () => {
+      this.showScreen("exit");
+    });
+
+    document.getElementById("btn-tutorial-back")?.addEventListener("click", () => {
+      this.showScreen("menu");
+    });
+
+    document.getElementById("btn-settings-back")?.addEventListener("click", () => {
+      this.showScreen("menu");
+    });
+
+    document.getElementById("btn-exit-return")?.addEventListener("click", () => {
+      this.showScreen("menu");
+    });
+
+    document.getElementById("btn-hud-menu")?.addEventListener("click", () => {
+      this.showScreen("menu");
+      this.callbacks.onReturnToMenu();
+    });
+
+    const emitSettings = () => {
+      this.callbacks.onSettingsChange({
+        sfx: Boolean(this.optSfx?.checked),
+        music: Boolean(this.optMusic?.checked),
+        showFps: Boolean(this.optFps?.checked)
+      });
+    };
+
+    this.optSfx?.addEventListener("change", emitSettings);
+    this.optMusic?.addEventListener("change", emitSettings);
+    this.optFps?.addEventListener("change", emitSettings);
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.currentScreen !== "menu") {
+        this.showScreen("menu");
+        this.callbacks.onReturnToMenu();
+      }
+    });
+  }
+
+  /**
+   * @param {"menu" | "tutorial" | "settings" | "exit" | "playing"} name
+   */
+  showScreen(name) {
+    this.currentScreen = name;
+
+    for (const [key, el] of Object.entries(this.screens)) {
+      if (!el) continue;
+      el.classList.toggle("active", key === name);
+    }
+
+    if (this.hudPlaying) {
+      this.hudPlaying.classList.toggle("hidden", name !== "playing");
+    }
+  }
+}

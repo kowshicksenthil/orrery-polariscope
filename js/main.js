@@ -2,6 +2,7 @@ import { CanvasManager } from "./engine/CanvasManager.js";
 import { GameLoop } from "./engine/GameLoop.js";
 import { AssetLoader } from "./engine/AssetLoader.js";
 import { Game } from "./game/Game.js";
+import { MenuManager } from "./ui/MenuManager.js";
 
 async function bootstrap() {
   const canvas = document.getElementById("game-canvas");
@@ -11,15 +12,19 @@ async function bootstrap() {
 
   const canvasManager = new CanvasManager(canvas);
   const assets = new AssetLoader();
-
-  // Load initial asset manifest (empty for Phase 1)
   await assets.loadAll({});
 
   const game = new Game(canvasManager, assets);
   game.init();
 
+  new MenuManager({
+    onPlay: () => game.setMode("playing"),
+    onReturnToMenu: () => game.setMode("menu"),
+    onSettingsChange: (settings) => game.setSettings(settings)
+  });
+
   const loop = new GameLoop(
-    (dt) => game.update(dt),
+    (dt) => game.update(dt, loop.fps),
     () => game.render()
   );
   loop.start();
