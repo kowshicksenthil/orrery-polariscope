@@ -34,7 +34,14 @@ async function bootstrap() {
 
   game.onLevelComplete = (levelNum) => {
     const title = document.getElementById("complete-title");
+    const copy = document.getElementById("complete-copy");
     if (title) title.textContent = `Level ${levelNum} Complete`;
+    if (copy) {
+      copy.textContent =
+        levelNum === 2
+          ? "You mastered the Retrograde Orrery, stress-line bridges, and unstable tiles!"
+          : "You aligned the polariscope, revealed the stress-line bridge, and reached the exit.";
+    }
     menu.showScreen("complete");
   };
 

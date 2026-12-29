@@ -38,6 +38,7 @@ export class Game {
     this.level = new Level1();
     this.nearConsole = false;
     this.goalReached = false;
+    this.routeChallengeDone = false;
     this.onLevelComplete = null;
 
     // Interactive bridge & unstable tile state for core feedback
@@ -102,6 +103,7 @@ export class Game {
     this._eWasDown = false;
     this.paused = false;
     this.goalReached = false;
+    this.routeChallengeDone = false;
     this.unstableTile = { state: "solid", timer: 2.0, respawn: 0 };
     this.unstableMap = {
       u1: { state: "solid", timer: 2.0, respawn: 0 },
@@ -191,11 +193,17 @@ export class Game {
     this.nearConsole =
       Math.hypot(pCx - (con.x + con.w / 2), pCy - (con.y + con.h / 2)) < 56;
 
-    // Check Exit Beacon (requires polariscope alignment + reaching exit)
+    // Track route challenge progress in Level 2 (crossing past x > 62% while aligned)
+    if (this.levelNumber === 1 || (this.bridgeAligned && this.player.x > width * 0.62)) {
+      this.routeChallengeDone = true;
+    }
+
+    // Check Exit Beacon (requires polariscope alignment + route challenge + reaching exit)
     const goal = this.level.getGoalRect(width, height);
     if (
       !this.goalReached &&
       this.bridgeAligned &&
+      this.routeChallengeDone &&
       this.player.x + this.player.width > goal.x &&
       this.player.x < goal.x + goal.w &&
       this.player.y + this.player.height > goal.y &&
