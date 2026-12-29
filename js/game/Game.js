@@ -122,6 +122,16 @@ export class Game {
 
   _getPlatforms() {
     const { width, height } = this.canvasManager;
+    if (this.levelNumber === 3) {
+      return this.level.getPlatforms(
+        width,
+        height,
+        this.bridgeAligned,
+        null,
+        this.elapsed,
+        this.polarAngle
+      );
+    }
     if (this.levelNumber === 2) {
       return this.level.getPlatforms(
         width,
@@ -354,7 +364,8 @@ export class Game {
       this.nearConsole,
       this.goalReached,
       this.levelNumber === 2 ? this.unstableMap : this.unstableTile,
-      this.elapsed
+      this.elapsed,
+      this.polarAngle
     );
 
     ctx.save();

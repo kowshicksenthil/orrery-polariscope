@@ -12,32 +12,35 @@ export class Level3 {
   /**
    * @param {number} width
    * @param {number} height
-   * @param {boolean} bridgeAligned
+   * @param {boolean} _bridgeAligned
+   * @param {any} _unstable
+   * @param {number} _elapsed
+   * @param {number} [polarAngle]
    */
-  getPlatforms(width, height, bridgeAligned) {
+  getPlatforms(width, height, _bridgeAligned, _unstable = null, _elapsed = 0, polarAngle = 0) {
     const floorY = height - 48;
     const platforms = [
-      // Safety floor
       { x: 0, y: floorY, w: width, h: 48, type: "solid" },
-      // Entry crystal dais
       { x: 0, y: floorY - 85, w: width * 0.18, h: 16, type: "crystal" },
-      // Console crystal platform
       { x: width * 0.22, y: floorY - 125, w: width * 0.16, h: 16, type: "crystal" },
-      // Far-right transit exit platform
       { x: width * 0.78, y: floorY - 140, w: width * 0.22, h: 16, type: "crystal" }
     ];
 
-    // Curved transparent bridge arc (4 stepped segments) when aligned to 60°
-    if (bridgeAligned) {
-      const arcSteps = [
-        { x: width * 0.4, y: floorY - 145, w: width * 0.085, h: 14 },
-        { x: width * 0.495, y: floorY - 162, w: width * 0.085, h: 14 },
-        { x: width * 0.59, y: floorY - 162, w: width * 0.085, h: 14 },
-        { x: width * 0.685, y: floorY - 148, w: width * 0.085, h: 14 }
-      ];
-      for (const seg of arcSteps) {
-        platforms.push({ ...seg, type: "bridge" });
-      }
+    const netAAligned = Math.abs(Math.sin(polarAngle - Math.PI / 3)) < 0.22; // 60°
+    const netBAligned = Math.abs(Math.sin(polarAngle - (2 * Math.PI) / 3)) < 0.22; // 120°
+
+    if (netAAligned) {
+      platforms.push(
+        { x: width * 0.4, y: floorY - 145, w: width * 0.085, h: 14, type: "bridge", net: "A" },
+        { x: width * 0.495, y: floorY - 162, w: width * 0.085, h: 14, type: "bridge", net: "A" }
+      );
+    }
+
+    if (netBAligned) {
+      platforms.push(
+        { x: width * 0.59, y: floorY - 162, w: width * 0.085, h: 14, type: "bridge", net: "B" },
+        { x: width * 0.685, y: floorY - 148, w: width * 0.085, h: 14, type: "bridge", net: "B" }
+      );
     }
 
     return platforms;
@@ -101,14 +104,17 @@ export class Level3 {
     nearConsole,
     goalReached,
     _unused,
-    elapsed = 0
+    elapsed = 0,
+    polarAngle = 0
   ) {
     const floorY = height - 48;
 
     // Rotating orbital rings in background
     this._drawOrbitalRings(ctx, width * 0.56, floorY - 135, elapsed);
 
-    const platforms = this.getPlatforms(width, height, bridgeAligned);
+    const platforms = this.getPlatforms(width, height, bridgeAligned, null, elapsed, polarAngle);
+    const netAAligned = Math.abs(Math.sin(polarAngle - Math.PI / 3)) < 0.22;
+    const netBAligned = Math.abs(Math.sin(polarAngle - (2 * Math.PI) / 3)) < 0.22;
 
     ctx.save();
     for (const p of platforms) {
@@ -144,18 +150,26 @@ export class Level3 {
       }
     }
 
-    // Unaligned curved bridge preview
-    if (!bridgeAligned) {
-      const arcSteps = [
-        { x: width * 0.4, y: floorY - 145, w: width * 0.085, h: 14 },
-        { x: width * 0.495, y: floorY - 162, w: width * 0.085, h: 14 },
-        { x: width * 0.59, y: floorY - 162, w: width * 0.085, h: 14 },
-        { x: width * 0.685, y: floorY - 148, w: width * 0.085, h: 14 }
-      ];
+    // Unaligned bridge network previews
+    const previewArcs = [
+      ...(netAAligned
+        ? []
+        : [
+            { x: width * 0.4, y: floorY - 145, w: width * 0.085, h: 14 },
+            { x: width * 0.495, y: floorY - 162, w: width * 0.085, h: 14 }
+          ]),
+      ...(netBAligned
+        ? []
+        : [
+            { x: width * 0.59, y: floorY - 162, w: width * 0.085, h: 14 },
+            { x: width * 0.685, y: floorY - 148, w: width * 0.085, h: 14 }
+          ])
+    ];
+    if (previewArcs.length > 0) {
       ctx.strokeStyle = "rgba(126, 200, 227, 0.4)";
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 5]);
-      for (const seg of arcSteps) {
+      for (const seg of previewArcs) {
         ctx.strokeRect(seg.x, seg.y, seg.w, seg.h);
       }
       ctx.setLineDash([]);
