@@ -7,7 +7,9 @@ export class MenuManager {
    *   onPlay: () => void,
    *   onReturnToMenu: () => void,
    *   onSettingsChange: (settings: { sfx: boolean, music: boolean, showFps: boolean }) => void,
-   *   onTutorialToggle?: (active: boolean) => void
+   *   onTutorialToggle?: (active: boolean) => void,
+   *   onPauseToggle?: () => void,
+   *   onRestart?: () => void
    * }} callbacks
    */
   constructor(callbacks) {
@@ -69,6 +71,14 @@ export class MenuManager {
       this.callbacks.onReturnToMenu();
     });
 
+    document.getElementById("btn-hud-pause")?.addEventListener("click", () => {
+      this.callbacks.onPauseToggle?.();
+    });
+
+    document.getElementById("btn-hud-restart")?.addEventListener("click", () => {
+      this.callbacks.onRestart?.();
+    });
+
     const emitSettings = () => {
       this.callbacks.onSettingsChange({
         sfx: Boolean(this.optSfx?.checked),
@@ -85,6 +95,9 @@ export class MenuManager {
       if (e.key === "Escape" && this.currentScreen !== "menu") {
         this.showScreen("menu");
         this.callbacks.onReturnToMenu();
+      } else if (this.currentScreen === "playing") {
+        if (e.code === "KeyP") this.callbacks.onPauseToggle?.();
+        if (e.code === "KeyR") this.callbacks.onRestart?.();
       }
     });
   }

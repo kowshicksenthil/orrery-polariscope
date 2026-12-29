@@ -1,6 +1,7 @@
 import { CanvasManager } from "./engine/CanvasManager.js";
 import { GameLoop } from "./engine/GameLoop.js";
 import { AssetLoader } from "./engine/AssetLoader.js";
+import { InputManager } from "./engine/InputManager.js";
 import { Game } from "./game/Game.js";
 import { MenuManager } from "./ui/MenuManager.js";
 import { TutorialManager } from "./ui/TutorialManager.js";
@@ -14,8 +15,9 @@ async function bootstrap() {
   const canvasManager = new CanvasManager(canvas);
   const assets = new AssetLoader();
   await assets.loadAll({});
+  const input = new InputManager(canvas);
 
-  const game = new Game(canvasManager, assets);
+  const game = new Game(canvasManager, assets, input);
   game.init();
 
   const tutorial = new TutorialManager();
@@ -24,7 +26,9 @@ async function bootstrap() {
     onPlay: () => game.setMode("playing"),
     onReturnToMenu: () => game.setMode("menu"),
     onSettingsChange: (settings) => game.setSettings(settings),
-    onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop())
+    onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop()),
+    onPauseToggle: () => game.togglePause(),
+    onRestart: () => game.restart()
   });
 
   const loop = new GameLoop(
