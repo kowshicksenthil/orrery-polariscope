@@ -2,6 +2,7 @@ import { Player } from "./Player.js";
 import { Level1 } from "./Level1.js";
 import { Level2 } from "./Level2.js";
 import { Level3 } from "./Level3.js";
+import { Level4 } from "./Level4.js";
 
 /**
  * Core game controller for G1101 Orrery Polariscope.
@@ -92,7 +93,8 @@ export class Game {
 
   loadLevel(num) {
     this.levelNumber = num;
-    if (num === 3) this.level = new Level3();
+    if (num === 4) this.level = new Level4();
+    else if (num === 3) this.level = new Level3();
     else if (num === 2) this.level = new Level2();
     else this.level = new Level1();
     this.bridgeTargetAngle = this.level.targetAngle;
@@ -124,7 +126,7 @@ export class Game {
 
   _getPlatforms() {
     const { width, height } = this.canvasManager;
-    if (this.levelNumber === 3) {
+    if (this.levelNumber >= 3) {
       return this.level.getPlatforms(
         width,
         height,

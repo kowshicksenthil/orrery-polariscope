@@ -29,7 +29,7 @@ async function bootstrap() {
     onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop()),
     onPauseToggle: () => game.togglePause(),
     onRestart: () => game.restart(),
-    onNextLevel: () => game.loadLevel(game.levelNumber >= 3 ? 1 : game.levelNumber + 1)
+    onNextLevel: () => game.loadLevel(game.levelNumber >= 4 ? 1 : game.levelNumber + 1)
   });
 
   game.onLevelComplete = (levelNum) => {
