@@ -97,9 +97,33 @@
 
       <!-- In-Game HUD -->
       <div id="hud-playing" class="hud-playing hidden">
-        <button id="btn-hud-pause" class="brass-btn small" type="button">Pause (P)</button>
-        <button id="btn-hud-restart" class="brass-btn small" type="button">Restart (R)</button>
-        <button id="btn-hud-menu" class="brass-btn small" type="button">Menu (Esc)</button>
+        <div class="hud-telemetry" aria-label="Instrument Telemetry">
+          <div class="hud-item">
+            <span class="hud-label">POS</span>
+            <span id="hud-pos" class="hud-val">0, 0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">POLARISCOPE</span>
+            <span id="hud-angle" class="hud-val">0°</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">BRIDGE</span>
+            <span id="hud-bridge" class="hud-val">UNALIGNED</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">ARM</span>
+            <span id="hud-arm" class="hud-val">PROGRADE</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">TILE</span>
+            <span id="hud-tile" class="hud-val">READY</span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-hud-pause" class="brass-btn small" type="button">Pause (P)</button>
+          <button id="btn-hud-restart" class="brass-btn small" type="button">Restart (R)</button>
+          <button id="btn-hud-menu" class="brass-btn small" type="button">Menu (Esc)</button>
+        </div>
       </div>
     </div>
   </main>

@@ -26,6 +26,24 @@ export class Game {
     this.polarAngle = 0;
     this.player = new Player(100, 200);
 
+    // Interactive bridge & unstable tile state for core feedback
+    this.bridgeTargetAngle = Math.PI / 4; // 45 deg
+    this.bridgeAligned = false;
+
+    this.unstableTile = {
+      state: "solid", // "solid" | "crumbling" | "crumbled"
+      timer: 2.0,
+      respawn: 0
+    };
+
+    this.hudRefs = {
+      pos: document.getElementById("hud-pos"),
+      angle: document.getElementById("hud-angle"),
+      bridge: document.getElementById("hud-bridge"),
+      arm: document.getElementById("hud-arm"),
+      tile: document.getElementById("hud-tile")
+    };
+
     this.planets = [
       { radiusFactor: 0.42, speed: 0.22, size: 6, color: "#e6b86a", phase: 0.4 },
       { radiusFactor: 0.68, speed: 0.14, size: 9, color: "#7ec8e3", phase: 2.1 },
@@ -55,6 +73,7 @@ export class Game {
     const { height } = this.canvasManager;
     this.polarAngle = 0;
     this.paused = false;
+    this.unstableTile = { state: "solid", timer: 2.0, respawn: 0 };
     this.player.reset(90, Math.max(80, height - 120));
   }
 
@@ -65,12 +84,33 @@ export class Game {
   _getPlatforms() {
     const { width, height } = this.canvasManager;
     const floorY = height - 48;
-    return [
-      { x: 0, y: floorY, w: width, h: 48 },
-      { x: width * 0.18, y: floorY - 95, w: 140, h: 16 },
-      { x: width * 0.45, y: floorY - 165, w: 160, h: 16 },
-      { x: width * 0.72, y: floorY - 110, w: 140, h: 16 }
+    const platforms = [
+      { x: 0, y: floorY, w: width, h: 48, type: "solid" },
+      { x: width * 0.16, y: floorY - 95, w: 130, h: 16, type: "solid" },
+      { x: width * 0.68, y: floorY - 110, w: 130, h: 16, type: "solid" }
     ];
+
+    if (this.bridgeAligned) {
+      platforms.push({
+        x: width * 0.34,
+        y: floorY - 125,
+        w: 150,
+        h: 14,
+        type: "bridge"
+      });
+    }
+
+    if (this.unstableTile.state !== "crumbled") {
+      platforms.push({
+        x: width * 0.54,
+        y: floorY - 155,
+        w: 105,
+        h: 16,
+        type: "unstable"
+      });
+    }
+
+    return platforms;
   }
 
   /**
@@ -96,9 +136,74 @@ export class Game {
     this.polarAngle += this.input.consumeWheelDelta() * 0.0025;
     this.polarAngle += this.input.consumeDragDeltaX() * 0.008;
 
+    // Check bridge stress alignment (within ~13 deg of 45 deg)
+    const angleDiff = Math.abs(Math.sin(this.polarAngle - this.bridgeTargetAngle));
+    this.bridgeAligned = angleDiff < 0.22;
+
     const { width, height } = this.canvasManager;
     const platforms = this._getPlatforms();
     this.player.update(dt, this.input, platforms, width, height);
+
+    // Update unstable tile 2.0s crumble timer
+    const uTile = platforms.find((p) => p.type === "unstable");
+    if (this.unstableTile.state === "solid" && uTile && this.player.grounded) {
+      const onTile =
+        this.player.x + this.player.width > uTile.x &&
+        this.player.x < uTile.x + uTile.w &&
+        Math.abs(this.player.y + this.player.height - uTile.y) < 3;
+      if (onTile) {
+        this.unstableTile.state = "crumbling";
+        this.unstableTile.timer = 2.0;
+      }
+    } else if (this.unstableTile.state === "crumbling") {
+      this.unstableTile.timer -= dt;
+      if (this.unstableTile.timer <= 0) {
+        this.unstableTile.timer = 0;
+        this.unstableTile.state = "crumbled";
+        this.unstableTile.respawn = 1.8;
+      }
+    } else if (this.unstableTile.state === "crumbled") {
+      this.unstableTile.respawn -= dt;
+      if (this.unstableTile.respawn <= 0) {
+        this.unstableTile.state = "solid";
+        this.unstableTile.timer = 2.0;
+      }
+    }
+
+    this._updateHud();
+  }
+
+  _updateHud() {
+    const { pos, angle, bridge, arm, tile } = this.hudRefs;
+    if (pos) {
+      pos.textContent = `${Math.round(this.player.x)}, ${Math.round(this.player.y)}`;
+    }
+    if (angle) {
+      const deg = ((Math.round((this.polarAngle * 180) / Math.PI) % 360) + 360) % 360;
+      angle.textContent = `${deg}°`;
+    }
+    if (bridge) {
+      bridge.textContent = this.bridgeAligned ? "SOLID (45°)" : "UNALIGNED";
+      bridge.className = `hud-val ${this.bridgeAligned ? "ok" : "warn"}`;
+    }
+    if (arm) {
+      const vel = 1.1 + 1.68 * Math.cos(this.elapsed * 0.9);
+      const isRetro = vel < 0;
+      arm.textContent = isRetro ? "RETROGRADE" : "PROGRADE";
+      arm.className = `hud-val ${isRetro ? "danger" : "ok"}`;
+    }
+    if (tile) {
+      if (this.unstableTile.state === "solid") {
+        tile.textContent = "READY (2.0s)";
+        tile.className = "hud-val";
+      } else if (this.unstableTile.state === "crumbling") {
+        tile.textContent = `${this.unstableTile.timer.toFixed(1)}s`;
+        tile.className = "hud-val warn";
+      } else {
+        tile.textContent = "CRUMBLED";
+        tile.className = "hud-val danger";
+      }
+    }
   }
 
   render() {
@@ -143,11 +248,36 @@ export class Game {
 
     ctx.save();
     for (const p of platforms) {
-      ctx.fillStyle = "#2b2110";
-      ctx.strokeStyle = "#d4a84f";
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(p.x, p.y, p.w, p.h);
-      ctx.strokeRect(p.x, p.y, p.w, p.h);
+      if (p.type === "bridge") {
+        ctx.fillStyle = "rgba(245, 215, 142, 0.25)";
+        ctx.strokeStyle = "#f5d78e";
+        ctx.lineWidth = 2;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      } else if (p.type === "unstable") {
+        const shake = this.unstableTile.state === "crumbling" ? (Math.random() - 0.5) * 3 : 0;
+        ctx.fillStyle = this.unstableTile.state === "crumbling" ? "#92400e" : "#5c4018";
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(p.x + shake, p.y, p.w, p.h);
+        ctx.strokeRect(p.x + shake, p.y, p.w, p.h);
+      } else {
+        ctx.fillStyle = "#2b2110";
+        ctx.strokeStyle = "#d4a84f";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      }
+    }
+
+    // Dashed preview when stress-line bridge is unaligned
+    if (!this.bridgeAligned) {
+      const floorY = height - 48;
+      ctx.strokeStyle = "rgba(126, 200, 227, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(width * 0.34, floorY - 125, 150, 14);
+      ctx.setLineDash([]);
     }
 
     // Epicycle arm polariscope indicator in upper-left/center
@@ -170,21 +300,6 @@ export class Game {
     ctx.fill();
 
     this.player.render(ctx);
-
-    // HUD text
-    const deg = Math.round(((this.polarAngle * 180) / Math.PI) % 360);
-    ctx.fillStyle = "#f5d78e";
-    ctx.font = "600 15px Georgia, serif";
-    ctx.textAlign = "left";
-    ctx.fillText("G1101 Orrery Polariscope", 20, 30);
-
-    ctx.fillStyle = "#b8aa88";
-    ctx.font = "12px system-ui, sans-serif";
-    ctx.fillText(
-      `Polariscope: ${(deg + 360) % 360}°  •  Move: A/D  •  Jump: Space  •  Rotate: Q/E or Mouse`,
-      20,
-      50
-    );
 
     if (this.paused) {
       ctx.fillStyle = "rgba(5, 8, 17, 0.65)";

@@ -271,8 +271,64 @@ body {
 
 .hud-playing {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.hud-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  background: rgba(10, 15, 28, 0.82);
+  border: 1px solid rgba(212, 168, 79, 0.45);
+  border-radius: 6px;
+  min-width: 84px;
+}
+
+.hud-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--brass-mid);
+}
+
+.hud-val {
+  font-family: monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--brass-light);
+}
+
+.hud-val.ok {
+  color: #86efac;
+}
+
+.hud-val.warn {
+  color: #fbbf24;
+}
+
+.hud-val.danger {
+  color: #f87171;
+}
+
+.hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   pointer-events: auto;
 }
 
