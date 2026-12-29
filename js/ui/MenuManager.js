@@ -28,6 +28,7 @@ export class MenuManager {
     this.optSfx = document.getElementById("opt-sfx");
     this.optMusic = document.getElementById("opt-music");
     this.optFps = document.getElementById("opt-fps");
+    this.optVolume = document.getElementById("opt-volume");
 
     this._bindEvents();
   }
@@ -94,13 +95,15 @@ export class MenuManager {
       this.callbacks.onSettingsChange({
         sfx: Boolean(this.optSfx?.checked),
         music: Boolean(this.optMusic?.checked),
-        showFps: Boolean(this.optFps?.checked)
+        showFps: Boolean(this.optFps?.checked),
+        volume: Number(this.optVolume?.value ?? 60) / 100
       });
     };
 
     this.optSfx?.addEventListener("change", emitSettings);
     this.optMusic?.addEventListener("change", emitSettings);
     this.optFps?.addEventListener("change", emitSettings);
+    this.optVolume?.addEventListener("input", emitSettings);
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.currentScreen !== "menu") {

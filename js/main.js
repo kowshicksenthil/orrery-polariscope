@@ -2,6 +2,7 @@ import { CanvasManager } from "./engine/CanvasManager.js";
 import { GameLoop } from "./engine/GameLoop.js";
 import { AssetLoader } from "./engine/AssetLoader.js";
 import { InputManager } from "./engine/InputManager.js";
+import { SoundManager } from "./engine/SoundManager.js";
 import { Game } from "./game/Game.js";
 import { MenuManager } from "./ui/MenuManager.js";
 import { TutorialManager } from "./ui/TutorialManager.js";
@@ -16,8 +17,9 @@ async function bootstrap() {
   const assets = new AssetLoader();
   await assets.loadAll({});
   const input = new InputManager(canvas);
+  const sound = new SoundManager();
 
-  const game = new Game(canvasManager, assets, input);
+  const game = new Game(canvasManager, assets, input, sound);
   game.init();
 
   const tutorial = new TutorialManager();
@@ -25,7 +27,11 @@ async function bootstrap() {
   const menu = new MenuManager({
     onPlay: () => game.setMode("playing"),
     onReturnToMenu: () => game.setMode("menu"),
-    onSettingsChange: (settings) => game.setSettings(settings),
+    onSettingsChange: (settings) => {
+      game.setSettings(settings);
+      sound.setEnabled(settings.sfx);
+      if (typeof settings.volume === "number") sound.setVolume(settings.volume);
+    },
     onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop()),
     onPauseToggle: () => game.togglePause(),
     onRestart: () => game.restart(),

@@ -13,10 +13,11 @@ export class Game {
    * @param {import("../engine/AssetLoader.js").AssetLoader} assets
    * @param {import("../engine/InputManager.js").InputManager} input
    */
-  constructor(canvasManager, assets, input) {
+  constructor(canvasManager, assets, input, sound = null) {
     this.canvasManager = canvasManager;
     this.assets = assets;
     this.input = input;
+    this.sound = sound;
     this.elapsed = 0;
     this.mode = "menu"; // "menu" | "playing"
     this.paused = false;
@@ -79,6 +80,14 @@ export class Game {
       { radiusFactor: 0.68, speed: 0.14, size: 9, color: "#7ec8e3", phase: 2.1 },
       { radiusFactor: 0.94, speed: 0.08, size: 7, color: "#d97757", phase: 4.3 }
     ];
+
+    this.particles = [];
+    this.stars = Array.from({ length: 45 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 41) % 100) / 100,
+      r: (i % 2) + 0.8,
+      phase: i * 0.7
+    }));
   }
 
   init() {
@@ -185,8 +194,14 @@ export class Game {
     // Consistent 15° increments on Q/E press + bounded wheel/drag
     const qDown = this.input.isDown("KeyQ");
     const eDown = this.input.isDown("KeyE");
-    if (qDown && !this._qWasDown) this.targetPolarAngle -= this.polarStep;
-    if (eDown && !this._eWasDown) this.targetPolarAngle += this.polarStep;
+    if (qDown && !this._qWasDown) {
+      this.targetPolarAngle -= this.polarStep;
+      this.sound?.playBrassClick();
+    }
+    if (eDown && !this._eWasDown) {
+      this.targetPolarAngle += this.polarStep;
+      this.sound?.playBrassClick();
+    }
     this._qWasDown = qDown;
     this._eWasDown = eDown;
 
@@ -208,9 +223,14 @@ export class Game {
     const lerpFactor = 1 - Math.exp(-14 * dt);
     this.polarAngle += (this.targetPolarAngle - this.polarAngle) * lerpFactor;
 
-    // Check bridge stress alignment (within ~13 deg of 45 deg)
+    // Check bridge stress alignment (within ~13 deg of target)
+    const wasAligned = this.bridgeAligned;
     const angleDiff = Math.abs(Math.sin(this.polarAngle - this.bridgeTargetAngle));
     this.bridgeAligned = angleDiff < 0.22;
+    if (this.bridgeAligned && !wasAligned) {
+      this.sound?.playBridgeActivate();
+      this._spawnParticles(width * 0.5, height * 0.55, "#86efac", 14);
+    }
 
     const { width, height } = this.canvasManager;
     const platforms = this._getPlatforms();
@@ -267,6 +287,8 @@ export class Game {
       this.player.y < goal.y + goal.h
     ) {
       this.goalReached = true;
+      this.sound?.playLevelComplete();
+      this._spawnParticles(goal.x + goal.w / 2, goal.y + goal.h / 2, "#f5d78e", 24);
       this.levelScore += 500;
       this.score += 500;
       if (this.levelNumber >= this.unlockedLevel && this.levelNumber < 4) {
@@ -338,6 +360,33 @@ export class Game {
     }
 
     this._updateHud();
+    this._updateParticles(dt);
+  }
+
+  _spawnParticles(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 40 + Math.random() * 90;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 20,
+        life: 0.7 + Math.random() * 0.4,
+        maxLife: 1.0,
+        color
+      });
+    }
+  }
+
+  _updateParticles(dt) {
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
   }
 
   _updateHud() {
@@ -392,6 +441,17 @@ export class Game {
     bgGrad.addColorStop(1, "#050811");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
+
+    // Subtle twinkling celestial starfield
+    ctx.save();
+    for (const s of this.stars) {
+      const alpha = 0.25 + 0.35 * Math.sin(this.elapsed * 1.5 + s.phase);
+      ctx.fillStyle = `rgba(245, 215, 142, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
 
     const cx = width / 2;
     const cy = height / 2;
@@ -454,6 +514,16 @@ export class Game {
     ctx.fillText(`${deg}°`, px, py - 14);
 
     this.player.render(ctx);
+
+    // Render particles
+    for (const p of this.particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
 
     if (this.paused) {
       ctx.fillStyle = "rgba(5, 8, 17, 0.65)";
