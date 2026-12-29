@@ -35,19 +35,25 @@ async function bootstrap() {
     onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop()),
     onPauseToggle: () => game.togglePause(),
     onRestart: () => game.restart(),
-    onNextLevel: () => game.loadLevel(game.levelNumber >= 4 ? 1 : game.levelNumber + 1)
+    onNextLevel: () => game.loadLevel(game.levelNumber >= 4 ? 1 : game.levelNumber + 1),
+    onPlayAgain: () => game.loadLevel(1)
   });
 
   game.onLevelComplete = ({ levelNum, levelScore, totalScore, unlockedLevel }) => {
+    if (levelNum >= 4) {
+      const vCopy = document.getElementById("victory-copy");
+      if (vCopy) {
+        vCopy.textContent = `All 4 chambers calibrated! Final Score: ${totalScore} pts.`;
+      }
+      menu.showScreen("victory");
+      return;
+    }
+
     const title = document.getElementById("complete-title");
     const copy = document.getElementById("complete-copy");
     if (title) title.textContent = `Level ${levelNum} Complete`;
     if (copy) {
-      const unlockMsg =
-        levelNum < 4
-          ? `Level ${unlockedLevel} Unlocked!`
-          : "All 4 Levels Mastered!";
-      copy.textContent = `Alignment (+150) • Safe Crossing (+200) • Completion (+500) = ${levelScore} pts | Total: ${totalScore} pts • ${unlockMsg}`;
+      copy.textContent = `Alignment (+150) • Safe Crossing (+200) • Completion (+500) = ${levelScore} pts | Total: ${totalScore} pts • Level ${unlockedLevel} Unlocked!`;
     }
     menu.showScreen("complete");
   };

@@ -115,6 +115,36 @@
         </div>
       </section>
 
+      <!-- Game Over Screen -->
+      <section id="screen-gameover" class="screen" aria-label="Game Over">
+        <div class="brass-frame panel-card">
+          <p class="eyebrow">INSTRUMENT DESYNCHRONIZED</p>
+          <h2 class="panel-title">Game Over</h2>
+          <div class="brass-divider" aria-hidden="true"></div>
+          <p class="panel-copy">The orrery alignment was lost. Restart the chamber or return to the main menu.</p>
+          <div class="panel-actions">
+            <button id="btn-gameover-menu" class="brass-btn subtle" type="button">Main Menu</button>
+            <button id="btn-gameover-restart" class="brass-btn primary" type="button">Restart</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Screen -->
+      <section id="screen-victory" class="screen" aria-label="Final Victory">
+        <div class="brass-frame panel-card">
+          <p class="eyebrow">G1101 ORRERY MASTERED</p>
+          <h2 class="panel-title">Final Victory</h2>
+          <div class="brass-divider" aria-hidden="true"></div>
+          <p id="victory-copy" class="panel-copy">
+            All four chambers of the Orrery Polariscope have been calibrated!
+          </p>
+          <div class="panel-actions">
+            <button id="btn-victory-menu" class="brass-btn subtle" type="button">Main Menu</button>
+            <button id="btn-victory-replay" class="brass-btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
+
       <!-- In-Game HUD -->
       <div id="hud-playing" class="hud-playing hidden">
         <div class="hud-telemetry" aria-label="Instrument Telemetry">

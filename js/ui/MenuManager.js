@@ -21,7 +21,9 @@ export class MenuManager {
       tutorial: document.getElementById("screen-tutorial"),
       settings: document.getElementById("screen-settings"),
       exit: document.getElementById("screen-exit"),
-      complete: document.getElementById("screen-complete")
+      complete: document.getElementById("screen-complete"),
+      gameover: document.getElementById("screen-gameover"),
+      victory: document.getElementById("screen-victory")
     };
     this.hudPlaying = document.getElementById("hud-playing");
 
@@ -89,6 +91,26 @@ export class MenuManager {
     document.getElementById("btn-next-level")?.addEventListener("click", () => {
       this.showScreen("playing");
       this.callbacks.onNextLevel?.();
+    });
+
+    document.getElementById("btn-gameover-menu")?.addEventListener("click", () => {
+      this.showScreen("menu");
+      this.callbacks.onReturnToMenu();
+    });
+
+    document.getElementById("btn-gameover-restart")?.addEventListener("click", () => {
+      this.showScreen("playing");
+      this.callbacks.onRestart?.();
+    });
+
+    document.getElementById("btn-victory-menu")?.addEventListener("click", () => {
+      this.showScreen("menu");
+      this.callbacks.onReturnToMenu();
+    });
+
+    document.getElementById("btn-victory-replay")?.addEventListener("click", () => {
+      this.showScreen("playing");
+      this.callbacks.onPlayAgain?.();
     });
 
     const emitSettings = () => {
