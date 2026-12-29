@@ -3,6 +3,7 @@ import { GameLoop } from "./engine/GameLoop.js";
 import { AssetLoader } from "./engine/AssetLoader.js";
 import { InputManager } from "./engine/InputManager.js";
 import { SoundManager } from "./engine/SoundManager.js";
+import { StorageManager } from "./engine/StorageManager.js";
 import { Game } from "./game/Game.js";
 import { MenuManager } from "./ui/MenuManager.js";
 import { TutorialManager } from "./ui/TutorialManager.js";
@@ -18,8 +19,13 @@ async function bootstrap() {
   await assets.loadAll({});
   const input = new InputManager(canvas);
   const sound = new SoundManager();
+  let saveData = StorageManager.load();
 
   const game = new Game(canvasManager, assets, input, sound);
+  game.unlockedLevel = saveData.unlockedLevel;
+  game.setSettings(saveData.settings);
+  sound.setEnabled(saveData.settings.sfx);
+  sound.setVolume(saveData.settings.volume);
   game.init();
 
   const tutorial = new TutorialManager();
@@ -31,6 +37,14 @@ async function bootstrap() {
       game.setSettings(settings);
       sound.setEnabled(settings.sfx);
       if (typeof settings.volume === "number") sound.setVolume(settings.volume);
+      saveData.settings = { ...saveData.settings, ...settings };
+      StorageManager.save(saveData);
+    },
+    onResetProgress: () => {
+      saveData = StorageManager.reset();
+      game.unlockedLevel = 1;
+      game.score = 0;
+      game.loadLevel(1);
     },
     onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop()),
     onPauseToggle: () => game.togglePause(),
@@ -40,6 +54,13 @@ async function bootstrap() {
   });
 
   game.onLevelComplete = ({ levelNum, levelScore, totalScore, unlockedLevel }) => {
+    if (!saveData.completedLevels.includes(levelNum)) {
+      saveData.completedLevels.push(levelNum);
+    }
+    saveData.unlockedLevel = Math.max(saveData.unlockedLevel, unlockedLevel);
+    saveData.bestScore = Math.max(saveData.bestScore, totalScore);
+    StorageManager.save(saveData);
+
     if (levelNum >= 4) {
       const vCopy = document.getElementById("victory-copy");
       if (vCopy) {

@@ -66,6 +66,12 @@ export class MenuManager {
       this.showScreen("menu");
     });
 
+    document.getElementById("btn-reset-progress")?.addEventListener("click", () => {
+      if (window.confirm("Reset all unlocked levels, completed levels, and best scores?")) {
+        this.callbacks.onResetProgress?.();
+      }
+    });
+
     document.getElementById("btn-exit-return")?.addEventListener("click", () => {
       this.showScreen("menu");
     });
