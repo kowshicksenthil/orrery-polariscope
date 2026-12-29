@@ -13,10 +13,10 @@ export class Level2 {
    * @param {number} width
    * @param {number} height
    * @param {boolean} bridgeAligned
-   * @param {"solid" | "crumbling" | "crumbled"} [unstableState]
+   * @param {Record<string, { state: string, timer: number }>} [unstableMap]
    * @param {number} [elapsed]
    */
-  getPlatforms(width, height, bridgeAligned, unstableState = "solid", elapsed = 0) {
+  getPlatforms(width, height, bridgeAligned, unstableMap = {}, elapsed = 0) {
     const floorY = height - 48;
     const platforms = [
       // Safety floor
@@ -44,14 +44,16 @@ export class Level2 {
       retrograde: arm.retrograde
     });
 
-    if (unstableState !== "crumbled") {
-      platforms.push({
-        x: width * 0.74,
-        y: floorY - 155,
-        w: 76,
-        h: 16,
-        type: "unstable"
-      });
+    // Group of 2 unstable tiles with fair jump distances
+    const uSpecs = [
+      { id: "u1", x: width * 0.72, y: floorY - 152, w: 66, h: 16 },
+      { id: "u2", x: width * 0.785, y: floorY - 160, w: 66, h: 16 }
+    ];
+    for (const u of uSpecs) {
+      const st = unstableMap[u.id]?.state || "solid";
+      if (st !== "crumbled") {
+        platforms.push({ ...u, type: "unstable" });
+      }
     }
 
     if (bridgeAligned) {
@@ -173,7 +175,7 @@ export class Level2 {
     bridgeAligned,
     nearConsole,
     goalReached,
-    unstableTile = { state: "solid", timer: 2.0 },
+    unstableMap = {},
     elapsed = 0
   ) {
     const floorY = height - 48;
@@ -192,7 +194,7 @@ export class Level2 {
     const armVel2 = -0.65 - 0.825 * Math.sin(elapsed * 0.75);
     this._drawPlanetaryArm(ctx, width * 0.82, height * 0.26, 46, armAngle2, armVel2 < 0);
 
-    const platforms = this.getPlatforms(width, height, bridgeAligned, unstableTile.state, elapsed);
+    const platforms = this.getPlatforms(width, height, bridgeAligned, unstableMap, elapsed);
 
     ctx.save();
     for (const p of platforms) {
@@ -223,7 +225,8 @@ export class Level2 {
         ctx.stroke();
         ctx.restore();
       } else if (p.type === "unstable") {
-        const isCrumbling = unstableTile.state === "crumbling";
+        const uState = unstableMap[p.id] || { state: "solid", timer: 2.0 };
+        const isCrumbling = uState.state === "crumbling";
         const shake = isCrumbling ? (Math.random() - 0.5) * 3 : 0;
         ctx.fillStyle = isCrumbling ? "#92400e" : "#5c4018";
         ctx.strokeStyle = "#fbbf24";
@@ -231,13 +234,13 @@ export class Level2 {
         ctx.fillRect(p.x + shake, p.y, p.w, p.h);
         ctx.strokeRect(p.x + shake, p.y, p.w, p.h);
         if (isCrumbling) {
-          const pct = Math.max(0, Math.min(1, unstableTile.timer / 2.0));
+          const pct = Math.max(0, Math.min(1, uState.timer / 2.0));
           ctx.fillStyle = "#f87171";
           ctx.fillRect(p.x + shake + 2, p.y + p.h - 4, (p.w - 4) * pct, 2.5);
           ctx.fillStyle = "#fbbf24";
           ctx.font = "600 11px monospace";
           ctx.textAlign = "center";
-          ctx.fillText(`${unstableTile.timer.toFixed(1)}s`, p.x + p.w / 2, p.y - 6);
+          ctx.fillText(`${uState.timer.toFixed(1)}s`, p.x + p.w / 2, p.y - 6);
         }
       } else {
         ctx.fillStyle = "#2b2110";

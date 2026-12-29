@@ -49,6 +49,10 @@ export class Game {
       timer: 2.0,
       respawn: 0
     };
+    this.unstableMap = {
+      u1: { state: "solid", timer: 2.0, respawn: 0 },
+      u2: { state: "solid", timer: 2.0, respawn: 0 }
+    };
 
     this.hudRefs = {
       pos: document.getElementById("hud-pos"),
@@ -99,6 +103,10 @@ export class Game {
     this.paused = false;
     this.goalReached = false;
     this.unstableTile = { state: "solid", timer: 2.0, respawn: 0 };
+    this.unstableMap = {
+      u1: { state: "solid", timer: 2.0, respawn: 0 },
+      u2: { state: "solid", timer: 2.0, respawn: 0 }
+    };
     const spawn = this.level.getSpawn(height);
     this.player.reset(spawn.x, spawn.y);
   }
@@ -109,12 +117,20 @@ export class Game {
 
   _getPlatforms() {
     const { width, height } = this.canvasManager;
+    if (this.levelNumber === 2) {
+      return this.level.getPlatforms(
+        width,
+        height,
+        this.bridgeAligned,
+        this.unstableMap,
+        this.elapsed
+      );
+    }
     return this.level.getPlatforms(
       width,
       height,
       this.bridgeAligned,
-      this.unstableTile.state,
-      this.elapsed
+      this.unstableTile.state
     );
   }
 
@@ -189,29 +205,59 @@ export class Game {
       this.onLevelComplete?.(this.levelNumber);
     }
 
-    // Update unstable tile 2.0s crumble timer
-    const uTile = platforms.find((p) => p.type === "unstable");
-    if (this.unstableTile.state === "solid" && uTile && this.player.grounded) {
-      const onTile =
-        this.player.x + this.player.width > uTile.x &&
-        this.player.x < uTile.x + uTile.w &&
-        Math.abs(this.player.y + this.player.height - uTile.y) < 3;
-      if (onTile) {
-        this.unstableTile.state = "crumbling";
-        this.unstableTile.timer = 2.0;
+    // Update unstable tiles (Level 1 single tile or Level 2 group)
+    const uTiles = platforms.filter((p) => p.type === "unstable");
+    if (this.levelNumber === 2) {
+      for (const [id, uState] of Object.entries(this.unstableMap)) {
+        const uTile = uTiles.find((t) => t.id === id);
+        if (uState.state === "solid" && uTile && this.player.grounded) {
+          const onTile =
+            this.player.x + this.player.width > uTile.x &&
+            this.player.x < uTile.x + uTile.w &&
+            Math.abs(this.player.y + this.player.height - uTile.y) < 3;
+          if (onTile) {
+            uState.state = "crumbling";
+            uState.timer = 2.0;
+          }
+        } else if (uState.state === "crumbling") {
+          uState.timer -= dt;
+          if (uState.timer <= 0) {
+            uState.timer = 0;
+            uState.state = "crumbled";
+            uState.respawn = 1.8;
+          }
+        } else if (uState.state === "crumbled") {
+          uState.respawn -= dt;
+          if (uState.respawn <= 0) {
+            uState.state = "solid";
+            uState.timer = 2.0;
+          }
+        }
       }
-    } else if (this.unstableTile.state === "crumbling") {
-      this.unstableTile.timer -= dt;
-      if (this.unstableTile.timer <= 0) {
-        this.unstableTile.timer = 0;
-        this.unstableTile.state = "crumbled";
-        this.unstableTile.respawn = 1.8;
-      }
-    } else if (this.unstableTile.state === "crumbled") {
-      this.unstableTile.respawn -= dt;
-      if (this.unstableTile.respawn <= 0) {
-        this.unstableTile.state = "solid";
-        this.unstableTile.timer = 2.0;
+    } else {
+      const uTile = uTiles[0];
+      if (this.unstableTile.state === "solid" && uTile && this.player.grounded) {
+        const onTile =
+          this.player.x + this.player.width > uTile.x &&
+          this.player.x < uTile.x + uTile.w &&
+          Math.abs(this.player.y + this.player.height - uTile.y) < 3;
+        if (onTile) {
+          this.unstableTile.state = "crumbling";
+          this.unstableTile.timer = 2.0;
+        }
+      } else if (this.unstableTile.state === "crumbling") {
+        this.unstableTile.timer -= dt;
+        if (this.unstableTile.timer <= 0) {
+          this.unstableTile.timer = 0;
+          this.unstableTile.state = "crumbled";
+          this.unstableTile.respawn = 1.8;
+        }
+      } else if (this.unstableTile.state === "crumbled") {
+        this.unstableTile.respawn -= dt;
+        if (this.unstableTile.respawn <= 0) {
+          this.unstableTile.state = "solid";
+          this.unstableTile.timer = 2.0;
+        }
       }
     }
 
@@ -296,7 +342,7 @@ export class Game {
       this.bridgeAligned,
       this.nearConsole,
       this.goalReached,
-      this.unstableTile,
+      this.levelNumber === 2 ? this.unstableMap : this.unstableTile,
       this.elapsed
     );
 
