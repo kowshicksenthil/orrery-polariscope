@@ -55,8 +55,10 @@ export class Game {
     this.unstableMap = {
       u1: { state: "solid", timer: 2.0, respawn: 0 },
       u2: { state: "solid", timer: 2.0, respawn: 0 },
-      u3: { state: "solid", timer: 2.0, respawn: 0 }
+      u3: { state: "solid", timer: 2.0, respawn: 0 },
+      u4: { state: "solid", timer: 2.0, respawn: 0 }
     };
+    this.level4Objectives = { align45: false, align135: false };
 
     this.hudRefs = {
       pos: document.getElementById("hud-pos"),
@@ -114,8 +116,10 @@ export class Game {
     this.unstableMap = {
       u1: { state: "solid", timer: 2.0, respawn: 0 },
       u2: { state: "solid", timer: 2.0, respawn: 0 },
-      u3: { state: "solid", timer: 2.0, respawn: 0 }
+      u3: { state: "solid", timer: 2.0, respawn: 0 },
+      u4: { state: "solid", timer: 2.0, respawn: 0 }
     };
+    this.level4Objectives = { align45: false, align135: false };
     const spawn = this.level.getSpawn(height);
     this.player.reset(spawn.x, spawn.y);
   }
@@ -210,17 +214,32 @@ export class Game {
     this.nearConsole =
       Math.hypot(pCx - (con.x + con.w / 2), pCy - (con.y + con.h / 2)) < 56;
 
-    // Track route challenge progress in Level 2 (crossing past x > 62% while aligned)
+    // Track Level 4 alignment objectives (45° and 135°)
+    if (this.levelNumber === 4) {
+      if (Math.abs(Math.sin(this.polarAngle - Math.PI / 4)) < 0.22) {
+        this.level4Objectives.align45 = true;
+      }
+      if (Math.abs(Math.sin(this.polarAngle - (3 * Math.PI) / 4)) < 0.22) {
+        this.level4Objectives.align135 = true;
+      }
+    }
+
+    // Track route challenge progress
     if (this.levelNumber === 1 || (this.bridgeAligned && this.player.x > width * 0.62)) {
       this.routeChallengeDone = true;
     }
 
-    // Check Exit Beacon (requires polariscope alignment + route challenge + reaching exit)
+    const level4Ready =
+      this.levelNumber !== 4 ||
+      (this.level4Objectives.align45 && this.level4Objectives.align135);
+
+    // Check Exit Beacon (requires polariscope alignment + route/alignment objectives)
     const goal = this.level.getGoalRect(width, height);
     if (
       !this.goalReached &&
       this.bridgeAligned &&
       this.routeChallengeDone &&
+      level4Ready &&
       this.player.x + this.player.width > goal.x &&
       this.player.x < goal.x + goal.w &&
       this.player.y + this.player.height > goal.y &&

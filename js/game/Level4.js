@@ -32,6 +32,31 @@ export class Level4 {
     const bridge1Aligned = Math.abs(Math.sin(polarAngle - Math.PI / 4)) < 0.22; // 45°
     const bridge2Aligned = Math.abs(Math.sin(polarAngle - (3 * Math.PI) / 4)) < 0.22; // 135°
 
+    // Retrograde planetary arm carriage
+    const armAngle = _elapsed * 0.75 + Math.sin(_elapsed * 0.75) * 1.1;
+    const armVel = 0.75 + 0.825 * Math.cos(_elapsed * 0.75);
+    platforms.push({
+      x: width * 0.55 + Math.cos(armAngle) * 44 - 36,
+      y: Math.min(floorY - 95, Math.max(floorY - 235, floorY - 175 + Math.sin(armAngle) * 44)),
+      w: 72,
+      h: 14,
+      type: "arm-carriage",
+      retrograde: armVel < 0
+    });
+
+    // 2-second crumbling tile
+    const u4State = _unstableMap?.u4?.state || "solid";
+    if (u4State !== "crumbled") {
+      platforms.push({
+        id: "u4",
+        x: width * 0.65,
+        y: floorY - 160,
+        w: 66,
+        h: 16,
+        type: "unstable"
+      });
+    }
+
     if (bridge1Aligned) {
       platforms.push({
         x: width * 0.49,
@@ -72,8 +97,8 @@ export class Level4 {
   getGoalRect(width, height) {
     const floorY = height - 48;
     return {
-      x: width * 0.9,
-      y: floorY - 175 - 42,
+      x: width * 0.535,
+      y: floorY - 210,
       w: 28,
       h: 42
     };
@@ -138,7 +163,31 @@ export class Level4 {
 
     ctx.save();
     for (const p of platforms) {
-      if (p.type === "bridge") {
+      if (p.type === "arm-carriage") {
+        ctx.fillStyle = p.retrograde ? "#7f1d1d" : "#1e3a5f";
+        ctx.strokeStyle = p.retrograde ? "#f87171" : "#7ec8e3";
+        ctx.lineWidth = 2;
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      } else if (p.type === "unstable") {
+        const uState = unstableMap?.u4 || { state: "solid", timer: 2.0 };
+        const isCrumbling = uState.state === "crumbling";
+        const shake = isCrumbling ? (Math.random() - 0.5) * 3 : 0;
+        ctx.fillStyle = isCrumbling ? "#92400e" : "#5c4018";
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(p.x + shake, p.y, p.w, p.h);
+        ctx.strokeRect(p.x + shake, p.y, p.w, p.h);
+        if (isCrumbling) {
+          const pct = Math.max(0, Math.min(1, uState.timer / 2.0));
+          ctx.fillStyle = "#f87171";
+          ctx.fillRect(p.x + shake + 2, p.y + p.h - 4, (p.w - 4) * pct, 2.5);
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "600 11px monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(`${uState.timer.toFixed(1)}s`, p.x + p.w / 2, p.y - 6);
+        }
+      } else if (p.type === "bridge") {
         ctx.save();
         ctx.shadowColor = "rgba(134, 239, 172, 0.85)";
         ctx.shadowBlur = 14;
