@@ -283,10 +283,16 @@ export class Level2 {
     ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
     ctx.strokeRect(goal.x, goal.y, goal.w, goal.h);
 
-    ctx.fillStyle = "#b8aa88";
-    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillStyle = bridgeAligned ? "#86efac" : "#fbbf24";
+    ctx.font = "600 12px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Level 2: Retrograde Orrery • Align Polariscope to 120°", width / 2, floorY - 190);
+    ctx.fillText(
+      bridgeAligned
+        ? "ALIGNMENT LOCKED (120°) • STRESS-LINE BRIDGE ACTIVE"
+        : "Level 2: Retrograde Orrery • Rotate Polariscope to 120°",
+      width / 2,
+      floorY - 190
+    );
     ctx.restore();
   }
 }
