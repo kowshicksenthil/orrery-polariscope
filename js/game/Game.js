@@ -41,6 +41,11 @@ export class Game {
     this.nearConsole = false;
     this.goalReached = false;
     this.routeChallengeDone = false;
+    this.score = 0;
+    this.levelScore = 0;
+    this.alignmentAwarded = false;
+    this.crossingAwarded = false;
+    this.unlockedLevel = Math.max(1, Number(localStorage.getItem("g1101_unlocked_level") || 1));
     this.onLevelComplete = null;
 
     // Interactive bridge & unstable tile state for core feedback
@@ -65,7 +70,8 @@ export class Game {
       angle: document.getElementById("hud-angle"),
       bridge: document.getElementById("hud-bridge"),
       arm: document.getElementById("hud-arm"),
-      tile: document.getElementById("hud-tile")
+      tile: document.getElementById("hud-tile"),
+      score: document.getElementById("hud-score")
     };
 
     this.planets = [
@@ -112,6 +118,9 @@ export class Game {
     this.paused = false;
     this.goalReached = false;
     this.routeChallengeDone = false;
+    this.levelScore = 0;
+    this.alignmentAwarded = false;
+    this.crossingAwarded = false;
     this.unstableTile = { state: "solid", timer: 2.0, respawn: 0 };
     this.unstableMap = {
       u1: { state: "solid", timer: 2.0, respawn: 0 },
@@ -233,6 +242,18 @@ export class Game {
       this.levelNumber !== 4 ||
       (this.level4Objectives.align45 && this.level4Objectives.align135);
 
+    // Award scoring for correct alignment (+150) & safe crossing (+200)
+    if (this.bridgeAligned && !this.alignmentAwarded) {
+      this.alignmentAwarded = true;
+      this.levelScore += 150;
+      this.score += 150;
+    }
+    if (this.bridgeAligned && this.player.x > width * 0.62 && !this.crossingAwarded) {
+      this.crossingAwarded = true;
+      this.levelScore += 200;
+      this.score += 200;
+    }
+
     // Check Exit Beacon (requires polariscope alignment + route/alignment objectives)
     const goal = this.level.getGoalRect(width, height);
     if (
@@ -246,7 +267,18 @@ export class Game {
       this.player.y < goal.y + goal.h
     ) {
       this.goalReached = true;
-      this.onLevelComplete?.(this.levelNumber);
+      this.levelScore += 500;
+      this.score += 500;
+      if (this.levelNumber >= this.unlockedLevel && this.levelNumber < 4) {
+        this.unlockedLevel = this.levelNumber + 1;
+        localStorage.setItem("g1101_unlocked_level", String(this.unlockedLevel));
+      }
+      this.onLevelComplete?.({
+        levelNum: this.levelNumber,
+        levelScore: this.levelScore,
+        totalScore: this.score,
+        unlockedLevel: this.unlockedLevel
+      });
     }
 
     // Update unstable tiles (Level 1 single tile or Level 2/3 unstableMap)
@@ -338,6 +370,9 @@ export class Game {
         tile.textContent = "CRUMBLED";
         tile.className = "hud-val danger";
       }
+    }
+    if (this.hudRefs.score) {
+      this.hudRefs.score.textContent = String(this.score);
     }
   }
 

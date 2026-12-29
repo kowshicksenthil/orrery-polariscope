@@ -32,15 +32,16 @@ async function bootstrap() {
     onNextLevel: () => game.loadLevel(game.levelNumber >= 4 ? 1 : game.levelNumber + 1)
   });
 
-  game.onLevelComplete = (levelNum) => {
+  game.onLevelComplete = ({ levelNum, levelScore, totalScore, unlockedLevel }) => {
     const title = document.getElementById("complete-title");
     const copy = document.getElementById("complete-copy");
     if (title) title.textContent = `Level ${levelNum} Complete`;
     if (copy) {
-      copy.textContent =
-        levelNum === 2
-          ? "You mastered the Retrograde Orrery, stress-line bridges, and unstable tiles!"
-          : "You aligned the polariscope, revealed the stress-line bridge, and reached the exit.";
+      const unlockMsg =
+        levelNum < 4
+          ? `Level ${unlockedLevel} Unlocked!`
+          : "All 4 Levels Mastered!";
+      copy.textContent = `Alignment (+150) • Safe Crossing (+200) • Completion (+500) = ${levelScore} pts | Total: ${totalScore} pts • ${unlockMsg}`;
     }
     menu.showScreen("complete");
   };
