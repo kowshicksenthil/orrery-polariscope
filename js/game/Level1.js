@@ -86,11 +86,26 @@ export class Level1 {
     // Render platforms
     for (const p of platforms) {
       if (p.type === "bridge") {
-        ctx.fillStyle = "rgba(126, 200, 227, 0.28)";
-        ctx.strokeStyle = "#f5d78e";
+        ctx.save();
+        ctx.shadowColor = "rgba(134, 239, 172, 0.85)";
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = "rgba(134, 239, 172, 0.22)";
+        ctx.strokeStyle = "#86efac";
         ctx.lineWidth = 2;
         ctx.fillRect(p.x, p.y, p.w, p.h);
         ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+        // Highlighted internal stress lines
+        ctx.shadowBlur = 6;
+        ctx.strokeStyle = "#f5d78e";
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        for (let sx = p.x + 8; sx < p.x + p.w - 4; sx += 14) {
+          ctx.moveTo(sx, p.y + p.h - 2);
+          ctx.lineTo(sx + 10, p.y + 2);
+        }
+        ctx.stroke();
+        ctx.restore();
       } else {
         ctx.fillStyle = "#2b2110";
         ctx.strokeStyle = "#d4a84f";
@@ -100,18 +115,28 @@ export class Level1 {
       }
     }
 
-    // Transparent unaligned bridge tile outlines
+    // Transparent unaligned bridge tile outlines with faint internal stress lines
     if (!bridgeAligned) {
       const startX = width * 0.49;
       const tileW = (width * 0.24) / 3;
-      ctx.fillStyle = "rgba(126, 200, 227, 0.08)";
-      ctx.strokeStyle = "rgba(126, 200, 227, 0.45)";
+      ctx.fillStyle = "rgba(126, 200, 227, 0.06)";
+      ctx.strokeStyle = "rgba(126, 200, 227, 0.4)";
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 5]);
       for (let i = 0; i < 3; i++) {
         const tx = startX + i * (tileW + 4);
-        ctx.fillRect(tx, floorY - 115, tileW - 4, 14);
-        ctx.strokeRect(tx, floorY - 115, tileW - 4, 14);
+        const tw = tileW - 4;
+        const ty = floorY - 115;
+        ctx.fillRect(tx, ty, tw, 14);
+        ctx.strokeRect(tx, ty, tw, 14);
+
+        // Faint unaligned stress lines
+        ctx.beginPath();
+        for (let sx = tx + 8; sx < tx + tw - 4; sx += 14) {
+          ctx.moveTo(sx, ty + 12);
+          ctx.lineTo(sx + 10, ty + 2);
+        }
+        ctx.stroke();
       }
       ctx.setLineDash([]);
     }
