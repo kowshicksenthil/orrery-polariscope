@@ -29,17 +29,29 @@
 
       <!-- Tutorial Screen -->
       <section id="screen-tutorial" class="screen" aria-label="Tutorial">
-        <div class="brass-frame panel-card">
-          <p class="eyebrow">FIELD MANUAL</p>
-          <h2 class="panel-title">Tutorial</h2>
+        <div class="brass-frame tutorial-card">
+          <p class="eyebrow">FIELD MANUAL • INTERACTIVE</p>
+          <h2 class="panel-title">Orrery Polariscope Tutorial</h2>
           <div class="brass-divider" aria-hidden="true"></div>
-          <ul class="tutorial-list">
-            <li><strong>Align the Polariscope:</strong> Rotate the brass analyzer rings to match incoming celestial light.</li>
-            <li><strong>Track the Orrery:</strong> Observe planetary orbits to anticipate phase shifts.</li>
-            <li><strong>Calibrate Precision:</strong> Minimize phase drift to stabilize the G1101 instrument.</li>
-          </ul>
+
+          <div class="tut-tabs" role="tablist" aria-label="Tutorial Topics">
+            <button class="tut-tab active" data-topic="polariscope" type="button">Polariscope</button>
+            <button class="tut-tab" data-topic="bridges" type="button">Stress Bridges</button>
+            <button class="tut-tab" data-topic="retrograde" type="button">Retrograde Arms</button>
+            <button class="tut-tab" data-topic="unstable" type="button">Unstable Tiles</button>
+            <button class="tut-tab" data-topic="controls" type="button">Controls</button>
+          </div>
+
+          <canvas id="tutorial-canvas" width="440" height="170" aria-label="Interactive Tutorial Demo"></canvas>
+
+          <div class="tut-info">
+            <h3 id="tut-topic-title" class="tut-topic-title">Polariscope Rotating</h3>
+            <p id="tut-topic-desc" class="panel-copy"></p>
+          </div>
+
           <div class="panel-actions">
-            <button id="btn-tutorial-back" class="brass-btn" type="button">Back to Menu</button>
+            <button id="btn-tutorial-back" class="brass-btn subtle" type="button">Back to Menu</button>
+            <button id="btn-tutorial-start" class="brass-btn primary" type="button">Start Game</button>
           </div>
         </div>
       </section>

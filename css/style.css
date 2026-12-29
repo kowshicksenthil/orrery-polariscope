@@ -213,6 +213,60 @@ body {
   margin-top: 24px;
   display: flex;
   justify-content: center;
+  gap: 12px;
+}
+
+.tutorial-card {
+  width: min(560px, 94vw);
+}
+
+.tut-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.tut-tab {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: rgba(15, 22, 38, 0.7);
+  border: 1px solid rgba(212, 168, 79, 0.35);
+  border-radius: 5px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.tut-tab.active,
+.tut-tab:hover {
+  color: var(--brass-light);
+  border-color: var(--brass-light);
+  background: rgba(44, 34, 18, 0.85);
+}
+
+#tutorial-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(212, 168, 79, 0.45);
+  border-radius: 6px;
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+
+.tut-info {
+  min-height: 68px;
+}
+
+.tut-topic-title {
+  font-size: 1.05rem;
+  color: var(--brass-light);
+  margin-bottom: 6px;
 }
 
 .hud-playing {

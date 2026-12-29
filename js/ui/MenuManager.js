@@ -6,7 +6,8 @@ export class MenuManager {
    * @param {{
    *   onPlay: () => void,
    *   onReturnToMenu: () => void,
-   *   onSettingsChange: (settings: { sfx: boolean, music: boolean, showFps: boolean }) => void
+   *   onSettingsChange: (settings: { sfx: boolean, music: boolean, showFps: boolean }) => void,
+   *   onTutorialToggle?: (active: boolean) => void
    * }} callbacks
    */
   constructor(callbacks) {
@@ -48,6 +49,11 @@ export class MenuManager {
 
     document.getElementById("btn-tutorial-back")?.addEventListener("click", () => {
       this.showScreen("menu");
+    });
+
+    document.getElementById("btn-tutorial-start")?.addEventListener("click", () => {
+      this.showScreen("playing");
+      this.callbacks.onPlay();
     });
 
     document.getElementById("btn-settings-back")?.addEventListener("click", () => {
@@ -96,6 +102,10 @@ export class MenuManager {
 
     if (this.hudPlaying) {
       this.hudPlaying.classList.toggle("hidden", name !== "playing");
+    }
+
+    if (this.callbacks.onTutorialToggle) {
+      this.callbacks.onTutorialToggle(name === "tutorial");
     }
   }
 }

@@ -3,6 +3,7 @@ import { GameLoop } from "./engine/GameLoop.js";
 import { AssetLoader } from "./engine/AssetLoader.js";
 import { Game } from "./game/Game.js";
 import { MenuManager } from "./ui/MenuManager.js";
+import { TutorialManager } from "./ui/TutorialManager.js";
 
 async function bootstrap() {
   const canvas = document.getElementById("game-canvas");
@@ -17,10 +18,13 @@ async function bootstrap() {
   const game = new Game(canvasManager, assets);
   game.init();
 
+  const tutorial = new TutorialManager();
+
   new MenuManager({
     onPlay: () => game.setMode("playing"),
     onReturnToMenu: () => game.setMode("menu"),
-    onSettingsChange: (settings) => game.setSettings(settings)
+    onSettingsChange: (settings) => game.setSettings(settings),
+    onTutorialToggle: (active) => (active ? tutorial.start() : tutorial.stop())
   });
 
   const loop = new GameLoop(
