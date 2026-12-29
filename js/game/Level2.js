@@ -1,11 +1,11 @@
 /**
- * Stage 2 - Level 2: Epicycle Vault
- * Requires aligning the polariscope to 120° to reveal the stress-line bridge
- * and crossing unstable floor tiles to reach the exit beacon.
+ * Stage 3 - Level 2: Retrograde Orrery
+ * Features multi-tiered brass platforms, transparent stress-line bridges,
+ * animated interlocking brass gears, and moving retrograde planetary arms.
  */
 export class Level2 {
   constructor() {
-    this.name = "Level 2: Epicycle Vault";
+    this.name = "Level 2: Retrograde Orrery";
     this.targetAngle = (2 * Math.PI) / 3; // 120 degrees
   }
 
@@ -18,25 +18,34 @@ export class Level2 {
   getPlatforms(width, height, bridgeAligned, unstableState = "solid") {
     const floorY = height - 48;
     const platforms = [
+      // Safety floor
       { x: 0, y: floorY, w: width, h: 48, type: "solid" },
-      { x: 0, y: floorY - 85, w: width * 0.2, h: 16, type: "solid" },
-      { x: width * 0.28, y: floorY - 130, w: width * 0.16, h: 16, type: "solid" },
-      { x: width * 0.76, y: floorY - 150, w: width * 0.24, h: 16, type: "solid" }
+      // Entry ledge
+      { x: 0, y: floorY - 80, w: width * 0.16, h: 16, type: "solid" },
+      // Lower-mid stepping platform
+      { x: width * 0.18, y: floorY - 115, w: width * 0.12, h: 16, type: "solid" },
+      // Console deck
+      { x: width * 0.32, y: floorY - 150, w: width * 0.15, h: 16, type: "solid" },
+      // Mid-right landing
+      { x: width * 0.62, y: floorY - 140, w: width * 0.12, h: 16, type: "solid" },
+      // Far-right exit platform
+      { x: width * 0.84, y: floorY - 165, w: width * 0.16, h: 16, type: "solid" }
     ];
 
     if (unstableState !== "crumbled") {
       platforms.push({
-        x: width * 0.46,
-        y: floorY - 135,
-        w: 96,
+        x: width * 0.74,
+        y: floorY - 155,
+        w: 76,
         h: 16,
         type: "unstable"
       });
     }
 
     if (bridgeAligned) {
-      const startX = width * 0.58;
-      const tileW = (width * 0.16) / 2;
+      // Transparent bridge span between Console deck (47%) and Mid-right landing (62%)
+      const startX = width * 0.48;
+      const tileW = (width * 0.13) / 2;
       for (let i = 0; i < 2; i++) {
         platforms.push({
           x: startX + i * (tileW + 4),
@@ -52,14 +61,14 @@ export class Level2 {
   }
 
   getSpawn(height) {
-    return { x: 42, y: Math.max(60, height - 48 - 85 - 42) };
+    return { x: 36, y: Math.max(60, height - 48 - 80 - 42) };
   }
 
   getConsoleRect(width, height) {
     const floorY = height - 48;
     return {
-      x: width * 0.34,
-      y: floorY - 130 - 34,
+      x: width * 0.38,
+      y: floorY - 150 - 34,
       w: 32,
       h: 34
     };
@@ -68,11 +77,65 @@ export class Level2 {
   getGoalRect(width, height) {
     const floorY = height - 48;
     return {
-      x: width * 0.87,
-      y: floorY - 150 - 42,
+      x: width * 0.9,
+      y: floorY - 165 - 42,
       w: 28,
       h: 42
     };
+  }
+
+  _drawBrassGear(ctx, cx, cy, radius, teeth, angle) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.strokeStyle = "rgba(212, 168, 79, 0.28)";
+    ctx.fillStyle = "rgba(43, 33, 16, 0.35)";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * Math.PI * 2;
+      const a1 = ((i + 0.35) / teeth) * Math.PI * 2;
+      const a2 = ((i + 0.5) / teeth) * Math.PI * 2;
+      const a3 = ((i + 0.85) / teeth) * Math.PI * 2;
+      const rIn = radius - 6;
+      const rOut = radius;
+      if (i === 0) ctx.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+      else ctx.lineTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+      ctx.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
+      ctx.lineTo(Math.cos(a2) * rOut, Math.sin(a2) * rOut);
+      ctx.lineTo(Math.cos(a3) * rIn, Math.sin(a3) * rIn);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  _drawPlanetaryArm(ctx, cx, cy, length, angle, isRetrograde) {
+    const px = cx + Math.cos(angle) * length;
+    const py = cy + Math.sin(angle) * length;
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(212, 168, 79, 0.45)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+
+    ctx.fillStyle = isRetrograde ? "#f87171" : "#7ec8e3";
+    ctx.beginPath();
+    ctx.arc(px, py, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#f5d78e";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
   }
 
   render(
@@ -82,9 +145,25 @@ export class Level2 {
     bridgeAligned,
     nearConsole,
     goalReached,
-    unstableTile = { state: "solid", timer: 2.0 }
+    unstableTile = { state: "solid", timer: 2.0 },
+    elapsed = 0
   ) {
     const floorY = height - 48;
+
+    // Background brass gears
+    this._drawBrassGear(ctx, width * 0.24, floorY - 210, 44, 12, elapsed * 0.4);
+    this._drawBrassGear(ctx, width * 0.24 + 78, floorY - 180, 34, 10, -elapsed * 0.52);
+    this._drawBrassGear(ctx, width * 0.72, floorY - 220, 48, 14, elapsed * 0.3);
+
+    // Moving retrograde planetary arms
+    const armAngle1 = elapsed * 0.9 + Math.sin(elapsed * 0.9) * 1.4;
+    const armVel1 = 0.9 + 1.26 * Math.cos(elapsed * 0.9);
+    this._drawPlanetaryArm(ctx, width * 0.54, height * 0.32, 68, armAngle1, armVel1 < 0);
+
+    const armAngle2 = -elapsed * 0.65 + Math.cos(elapsed * 0.75) * 1.1;
+    const armVel2 = -0.65 - 0.825 * Math.sin(elapsed * 0.75);
+    this._drawPlanetaryArm(ctx, width * 0.82, height * 0.26, 46, armAngle2, armVel2 < 0);
+
     const platforms = this.getPlatforms(width, height, bridgeAligned, unstableTile.state);
 
     ctx.save();
@@ -98,6 +177,16 @@ export class Level2 {
         ctx.lineWidth = 2;
         ctx.fillRect(p.x, p.y, p.w, p.h);
         ctx.strokeRect(p.x, p.y, p.w, p.h);
+
+        ctx.shadowBlur = 6;
+        ctx.strokeStyle = "#f5d78e";
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        for (let sx = p.x + 8; sx < p.x + p.w - 4; sx += 14) {
+          ctx.moveTo(sx, p.y + p.h - 2);
+          ctx.lineTo(sx + 10, p.y + 2);
+        }
+        ctx.stroke();
         ctx.restore();
       } else if (p.type === "unstable") {
         const isCrumbling = unstableTile.state === "crumbling";
@@ -126,13 +215,22 @@ export class Level2 {
     }
 
     if (!bridgeAligned) {
-      const startX = width * 0.58;
-      const tileW = (width * 0.16) / 2;
+      const startX = width * 0.48;
+      const tileW = (width * 0.13) / 2;
       ctx.strokeStyle = "rgba(126, 200, 227, 0.4)";
       ctx.lineWidth = 1.5;
       ctx.setLineDash([6, 5]);
       for (let i = 0; i < 2; i++) {
-        ctx.strokeRect(startX + i * (tileW + 4), floorY - 145, tileW - 4, 14);
+        const tx = startX + i * (tileW + 4);
+        const tw = tileW - 4;
+        const ty = floorY - 145;
+        ctx.strokeRect(tx, ty, tw, 14);
+        ctx.beginPath();
+        for (let sx = tx + 8; sx < tx + tw - 4; sx += 14) {
+          ctx.moveTo(sx, ty + 12);
+          ctx.lineTo(sx + 10, ty + 2);
+        }
+        ctx.stroke();
       }
       ctx.setLineDash([]);
     }
@@ -154,7 +252,7 @@ export class Level2 {
     ctx.fillStyle = "#b8aa88";
     ctx.font = "12px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Level 2: Epicycle Vault • Align Polariscope to 120°", width / 2, floorY - 175);
+    ctx.fillText("Level 2: Retrograde Orrery • Align Polariscope to 120°", width / 2, floorY - 190);
     ctx.restore();
   }
 }

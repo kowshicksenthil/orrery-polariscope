@@ -295,7 +295,8 @@ export class Game {
       this.bridgeAligned,
       this.nearConsole,
       this.goalReached,
-      this.unstableTile
+      this.unstableTile,
+      this.elapsed
     );
 
     ctx.save();
