@@ -1,4 +1,5 @@
 import { Player } from "./Player.js";
+import { Level1 } from "./Level1.js";
 
 /**
  * Core game controller for G1101 Orrery Polariscope.
@@ -25,6 +26,9 @@ export class Game {
 
     this.polarAngle = 0;
     this.player = new Player(100, 200);
+    this.level = new Level1();
+    this.nearConsole = false;
+    this.goalReached = false;
 
     // Interactive bridge & unstable tile state for core feedback
     this.bridgeTargetAngle = Math.PI / 4; // 45 deg
@@ -73,8 +77,10 @@ export class Game {
     const { height } = this.canvasManager;
     this.polarAngle = 0;
     this.paused = false;
+    this.goalReached = false;
     this.unstableTile = { state: "solid", timer: 2.0, respawn: 0 };
-    this.player.reset(90, Math.max(80, height - 120));
+    const spawn = this.level.getSpawn(height);
+    this.player.reset(spawn.x, spawn.y);
   }
 
   setSettings(settings) {
@@ -83,34 +89,7 @@ export class Game {
 
   _getPlatforms() {
     const { width, height } = this.canvasManager;
-    const floorY = height - 48;
-    const platforms = [
-      { x: 0, y: floorY, w: width, h: 48, type: "solid" },
-      { x: width * 0.16, y: floorY - 95, w: 130, h: 16, type: "solid" },
-      { x: width * 0.68, y: floorY - 110, w: 130, h: 16, type: "solid" }
-    ];
-
-    if (this.bridgeAligned) {
-      platforms.push({
-        x: width * 0.34,
-        y: floorY - 125,
-        w: 150,
-        h: 14,
-        type: "bridge"
-      });
-    }
-
-    if (this.unstableTile.state !== "crumbled") {
-      platforms.push({
-        x: width * 0.54,
-        y: floorY - 155,
-        w: 105,
-        h: 16,
-        type: "unstable"
-      });
-    }
-
-    return platforms;
+    return this.level.getPlatforms(width, height, this.bridgeAligned);
   }
 
   /**
@@ -143,6 +122,24 @@ export class Game {
     const { width, height } = this.canvasManager;
     const platforms = this._getPlatforms();
     this.player.update(dt, this.input, platforms, width, height);
+
+    // Check proximity to Polariscope Console
+    const con = this.level.getConsoleRect(width, height);
+    const pCx = this.player.x + this.player.width / 2;
+    const pCy = this.player.y + this.player.height / 2;
+    this.nearConsole =
+      Math.hypot(pCx - (con.x + con.w / 2), pCy - (con.y + con.h / 2)) < 56;
+
+    // Check Exit Beacon
+    const goal = this.level.getGoalRect(width, height);
+    if (
+      this.player.x + this.player.width > goal.x &&
+      this.player.x < goal.x + goal.w &&
+      this.player.y + this.player.height > goal.y &&
+      this.player.y < goal.y + goal.h
+    ) {
+      this.goalReached = true;
+    }
 
     // Update unstable tile 2.0s crumble timer
     const uTile = platforms.find((p) => p.type === "unstable");
@@ -244,43 +241,17 @@ export class Game {
   }
 
   _renderPlayfield(ctx, width, height) {
-    const platforms = this._getPlatforms();
+    this.level.render(
+      ctx,
+      width,
+      height,
+      this.bridgeAligned,
+      this.nearConsole,
+      this.goalReached
+    );
 
     ctx.save();
-    for (const p of platforms) {
-      if (p.type === "bridge") {
-        ctx.fillStyle = "rgba(245, 215, 142, 0.25)";
-        ctx.strokeStyle = "#f5d78e";
-        ctx.lineWidth = 2;
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-        ctx.strokeRect(p.x, p.y, p.w, p.h);
-      } else if (p.type === "unstable") {
-        const shake = this.unstableTile.state === "crumbling" ? (Math.random() - 0.5) * 3 : 0;
-        ctx.fillStyle = this.unstableTile.state === "crumbling" ? "#92400e" : "#5c4018";
-        ctx.strokeStyle = "#fbbf24";
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(p.x + shake, p.y, p.w, p.h);
-        ctx.strokeRect(p.x + shake, p.y, p.w, p.h);
-      } else {
-        ctx.fillStyle = "#2b2110";
-        ctx.strokeStyle = "#d4a84f";
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(p.x, p.y, p.w, p.h);
-        ctx.strokeRect(p.x, p.y, p.w, p.h);
-      }
-    }
-
-    // Dashed preview when stress-line bridge is unaligned
-    if (!this.bridgeAligned) {
-      const floorY = height - 48;
-      ctx.strokeStyle = "rgba(126, 200, 227, 0.45)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      ctx.strokeRect(width * 0.34, floorY - 125, 150, 14);
-      ctx.setLineDash([]);
-    }
-
-    // Epicycle arm polariscope indicator in upper-left/center
+    // Epicycle arm polariscope indicator in center
     const px = width / 2;
     const py = height / 2 - 40;
     const armLen = 78;
