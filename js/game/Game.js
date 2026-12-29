@@ -409,11 +409,19 @@ export class Game {
       arm.className = `hud-val ${isRetro ? "danger" : "ok"}`;
     }
     if (tile) {
-      if (this.unstableTile.state === "solid") {
+      let activeTile = this.unstableTile;
+      if (this.levelNumber >= 2) {
+        const list = Object.values(this.unstableMap);
+        activeTile =
+          list.find((t) => t.state === "crumbling") ||
+          list.find((t) => t.state === "crumbled") ||
+          this.unstableTile;
+      }
+      if (activeTile.state === "solid") {
         tile.textContent = "READY (2.0s)";
         tile.className = "hud-val";
-      } else if (this.unstableTile.state === "crumbling") {
-        tile.textContent = `${this.unstableTile.timer.toFixed(1)}s`;
+      } else if (activeTile.state === "crumbling") {
+        tile.textContent = `${activeTile.timer.toFixed(1)}s`;
         tile.className = "hud-val warn";
       } else {
         tile.textContent = "CRUMBLED";
